@@ -320,7 +320,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     steps: [
       {
         title: 'Your dashboard',
-        body: 'The **Dashboard** shows income, **Expenses**, **Net profit**, **Outstanding** and **Overdue** for the period, with quick buttons to add an invoice, expense, income, mileage or a customer. At the top, choose the period the figures cover, or **Custom range** to pick any two dates up to five years apart, and switch between **Accrual** and **Cash**. Under the charts, **Key dates** shows your next GST returns, provisional and terminal tax, your income tax return and the end of your financial year, with how many days are left. Open one to deal with it.',
+        body: 'The **Dashboard** starts with quick buttons to add an invoice, expense, income, mileage or a customer. Straight under them, **Key dates** shows your next GST returns, provisional and terminal tax, your income tax return and the end of your financial year, with how many days are left. Open one to deal with it. Below that are your income, **Expenses**, **Net profit**, **Outstanding** and **Overdue** for the period, then the charts. At the top, choose the period the figures cover, or **Custom range** to pick any two dates up to five years apart, and switch between **Accrual** and **Cash**.',
         link: { to: '/dashboard', label: 'Open the dashboard' },
       },
       {
