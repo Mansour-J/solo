@@ -40,6 +40,7 @@ npm run test:e2e            # against the running stack
 
 Releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and are made on GitHub by
 release-please: it keeps a release pull request ("chore: release X.Y.Z") with the next version and the new
-`CHANGELOG.md` section, and merging it tags, builds and publishes the release.
+`CHANGELOG.md` section, and merging it tags, builds and publishes the release. The maintainer's Claude Code
+merges it as soon as CI on `main` is green, so every user-facing change ships in its own release.
 
 See [docs/deployment/release-process.md](docs/deployment/release-process.md).
