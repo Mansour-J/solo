@@ -100,6 +100,12 @@ impl Books {
         response.body
     }
 
+    /// The dashboard for a custom period, on the accrual basis.
+    async fn period(&self, from: &str, to: &str) -> common::TestResponse {
+        self.get(&format!("/dashboard?from={from}&to={to}&basis=accrual"))
+            .await
+    }
+
     /// Debits equal credits across the whole ledger.
     async fn assert_ledger_balances(&self) {
         let mut tx = self
@@ -461,6 +467,94 @@ async fn quotes_convert_into_invoices_once() {
     assert_eq!(
         b.get(&format!("/quotes/{id}")).await.body["display_status"],
         "converted"
+    );
+}
+
+#[tokio::test]
+async fn the_dashboard_covers_a_custom_period_and_the_one_before_it() {
+    let b = Books::new("custom-period").await;
+    let categories = b.get("/expense-categories").await;
+    let internet = categories
+        .body
+        .as_array()
+        .expect("categories")
+        .iter()
+        .find(|c| c["name"] == "Internet")
+        .expect("Internet")["id"]
+        .clone();
+    // $100.00 + GST on each of these days.
+    for day in [
+        "2026-03-31",
+        "2026-04-01",
+        "2026-04-15",
+        "2026-04-30",
+        "2026-05-01",
+    ] {
+        let expense = b
+            .post(
+                "/expenses",
+                json!({ "expense_date": day, "supplier": "Spark", "category_id": internet, "gross_amount": 11_500,
+                        "gst_treatment": "standard", "payment_method": "business_account", "classification": "business" }),
+            )
+            .await;
+        assert_eq!(expense.status, StatusCode::CREATED, "{}", expense.body);
+    }
+    // April: the first and last days count; the days either side don't.
+    let april = b.period("2026-04-01", "2026-04-30").await;
+    assert_eq!(april.status, StatusCode::OK, "{}", april.body);
+    assert_eq!(april.body["from"], "2026-04-01");
+    assert_eq!(april.body["to"], "2026-04-30");
+    assert_eq!(april.body["totals"]["expenses"], 30_000);
+    assert_eq!(
+        april.body["previous_totals"]["expenses"], 10_000,
+        "compared with the 30 days before it, 2 to 31 March"
+    );
+    assert_eq!(april.body["gst"]["claimable"], 4_500);
+    assert_eq!(
+        april.body["monthly"],
+        json!([{ "month": "2026-04-01", "income": 0, "expenses": 30_000 }])
+    );
+
+    // One day, compared with the day before.
+    let day = b.period("2026-04-15", "2026-04-15").await;
+    assert_eq!(day.status, StatusCode::OK, "{}", day.body);
+    assert_eq!(day.body["totals"]["expenses"], 10_000);
+    assert_eq!(day.body["previous_totals"]["expenses"], 0);
+
+    // Across the end of a financial year, month by month.
+    let across = b.period("2026-03-31", "2026-05-01").await;
+    assert_eq!(across.body["totals"]["expenses"], 50_000);
+    let months: Vec<_> = across.body["monthly"]
+        .as_array()
+        .expect("monthly")
+        .iter()
+        .map(|m| (m["month"].as_str().expect("month"), m["expenses"].as_i64()))
+        .collect();
+    assert_eq!(
+        months,
+        [
+            ("2026-03-01", Some(10_000)),
+            ("2026-04-01", Some(30_000)),
+            ("2026-05-01", Some(10_000))
+        ]
+    );
+
+    // The end before the start is refused on the end date.
+    let backwards = b.period("2026-04-30", "2026-04-01").await;
+    assert_eq!(backwards.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        backwards.field_error("to"),
+        Some("The end date can’t be before the start date.")
+    );
+
+    // Up to five years (1,830 days after the start) is fine; a day more is refused.
+    let five_years = b.period("2021-01-01", "2026-01-05").await;
+    assert_eq!(five_years.status, StatusCode::OK, "{}", five_years.body);
+    let too_long = b.period("2021-01-01", "2026-01-06").await;
+    assert_eq!(too_long.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        too_long.field_error("from"),
+        Some("Choose a period of up to five years.")
     );
 }
 
