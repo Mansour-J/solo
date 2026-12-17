@@ -60,7 +60,15 @@ export function KeyDates() {
   const business = useCurrentBusiness();
   const dates = useKeyDates(business.id);
   return (
-    <SectionCard title="Key dates" description="What’s coming up with IRD and your financial year, and how long you have.">
+    <SectionCard
+      title="Key dates"
+      description="What’s coming up with IRD and your financial year, and how long you have."
+      actions={
+        <Text component={Link} to="/key-dates" size="sm" c="brand">
+          View all
+        </Text>
+      }
+    >
       {dates.isError ? (
         <ErrorState error={dates.error} onRetry={() => void dates.refetch()} />
       ) : (

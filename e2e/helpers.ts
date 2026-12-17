@@ -40,6 +40,7 @@ const SIDEBAR_GROUPS: Record<string, string> = {
   Reports: 'Planning',
   Insights: 'Planning',
   Allocations: 'Planning',
+  'Key dates': 'Planning',
 };
 
 /** Opens a module from the sidebar, opening its group first when it is closed. */
