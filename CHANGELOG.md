@@ -5,6 +5,19 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and 
 release's section from the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) merged
 since the one before (see `docs/deployment/release-process.md`).
 
+## [0.9.0](https://github.com/Mansour-J/solo/compare/v0.8.0...v0.9.0) (2026-12-17)
+
+
+### Features
+
+* **dashboard:** show key dates and your figures straight under the quick buttons ([533eae4](https://github.com/Mansour-J/solo/commit/533eae4b1bb51f0e45b0f5980c78b16e9c57b817))
+* **planning:** see every key date of a financial year, passed and ahead ([0d6b062](https://github.com/Mansour-J/solo/commit/0d6b0621b068da235d66667e06df8269550026e0))
+
+
+### Bug fixes
+
+* **dashboard:** let a custom date range be picked, up to five years apart ([ef0673f](https://github.com/Mansour-J/solo/commit/ef0673fed5cd9d1a04db4a0b9bf79583758575c8))
+
 ## [0.8.0](https://github.com/Mansour-J/solo/compare/v0.7.0...v0.8.0) (2026-12-17)
 
 
