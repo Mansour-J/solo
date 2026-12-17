@@ -22,7 +22,7 @@
 Dependabot is switched off for now (no `.github/dependabot.yml`); dependencies are updated by hand, and
 the `audit` job still flags vulnerable ones. See SL-001 in the backlog to switch it back on.
 
-## Branch protection (recommended)
+## Branch protection
 
-Require pull requests into `main` with the `api`, `database`, `web`, `contract`, `e2e` and `security`
-checks passing, and disallow force pushes.
+`main` is deliberately not protected: the owner pushes to it directly (SL-009, dropped). CI still runs on
+every push, so check it is green before merging a release pull request.

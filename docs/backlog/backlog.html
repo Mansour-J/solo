@@ -1058,7 +1058,8 @@
             "id": "SL-002",
             "title": "Remove the quick-xml audit exception",
             "section": "foundation",
-            "status": "Blocked",
+            "status": "Parked",
+            "statusNote": "owner’s decision (2026-12-03): waits for a fixed version upstream",
             "type": "Chore",
             "priority": "P2",
             "size": "S",
@@ -1105,7 +1106,8 @@
             "id": "SL-004",
             "title": "Sign the desktop installers",
             "section": "foundation",
-            "status": "Blocked",
+            "status": "Parked",
+            "statusNote": "owner’s decision (2026-12-03): no paid certificates for now",
             "type": "Chore",
             "priority": "P3",
             "size": "S",
@@ -1213,7 +1215,8 @@
             "id": "SL-009",
             "title": "Protect `main`",
             "section": "foundation",
-            "status": "Blocked",
+            "status": "Dropped",
+            "statusNote": "owner’s decision (2026-12-03): `main` stays open to direct pushes",
             "type": "Chore",
             "priority": "P3",
             "size": "S",
@@ -1231,7 +1234,7 @@
             "id": "SL-010",
             "title": "Ship releases",
             "section": "foundation",
-            "status": "In progress",
+            "status": "Done",
             "type": "Chore",
             "priority": "P1",
             "size": "S",
@@ -1254,8 +1257,8 @@
                 "text": "The next version (v0.4.0) released from the public repository through the release pull request (2026-11-26; its publish step was finished by hand and the workflow fixed), then v0.4.1 entirely by the workflow."
               },
               {
-                "done": false,
-                "text": "Each later phase ends with a release (`/release`)."
+                "done": true,
+                "text": "Later work ships the same way (`/release`): v0.5.0, v0.6.0 and v0.7.0 were released by the workflow."
               }
             ],
             "code": "`.github/workflows/release-please.yml`, `.github/workflows/release.yml`, `release-please-config.json`, `scripts/commit-check.mjs`, `docs/deployment/release-process.md`",
