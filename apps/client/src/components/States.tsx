@@ -1,7 +1,7 @@
 import { Box, Button, Center, Group, Paper, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { AlertTriangle, Inbox, RefreshCw, WifiOff, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { errorMessage } from '@/services/api/errors';
+import { errorMessage, isApiError } from '@/services/api/errors';
 
 export interface EmptyBlockProps {
   icon?: LucideIcon;
@@ -33,6 +33,9 @@ export function EmptyBlock({ icon: Icon = Inbox, title, description, action, com
 
 export function ErrorState({ error, onRetry, title = 'Couldn’t load this' }: { error: unknown; onRetry?: () => void; title?: string }) {
   const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+  // A refused request (a period that's too long…) says why in its field messages, and asking again won't help.
+  const refused = isApiError(error) && error.code === 'VALIDATION';
+  const fieldMessages = refused ? Object.values(error.fields) : [];
   return (
     <Center py={48} px="md">
       <Stack align="center" gap="sm" maw={440} ta="center">
@@ -41,9 +44,9 @@ export function ErrorState({ error, onRetry, title = 'Couldn’t load this' }: {
         </ThemeIcon>
         <Title order={4}>{offline ? 'You’re offline' : title}</Title>
         <Text size="sm" c="dimmed">
-          {offline ? 'Reconnect to the internet and try again.' : errorMessage(error)}
+          {offline ? 'Reconnect to the internet and try again.' : fieldMessages.length ? fieldMessages.join(' ') : errorMessage(error)}
         </Text>
-        {onRetry && (
+        {onRetry && !refused && (
           <Button variant="default" leftSection={<RefreshCw size={14} />} onClick={onRetry}>
             Try again
           </Button>
