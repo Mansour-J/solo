@@ -121,22 +121,9 @@ export function DashboardPage() {
       }
     >
       <QuickActions />
-      <DashboardNotices />
-      {dashboard.isError ? (
-        <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
-      ) : empty ? (
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-          <Stack gap="lg">
-            <GettingStarted />
-            <SetupChecklist />
-          </Stack>
-          <Stack gap="lg">
-            <BusinessSummary />
-            <RecentActivity />
-          </Stack>
-        </SimpleGrid>
-      ) : (
+      {!empty && !dashboard.isError && (
         <>
+          <KeyDates />
           <SimpleGrid cols={{ base: 1, xs: 2, lg: 5 }} spacing="md">
             <KpiCard
               label={basis === 'cash' ? 'Income received' : 'Income earned'}
@@ -187,13 +174,30 @@ export function DashboardPage() {
               hint={`${data?.receivables.overdue_count ?? 0} invoices`}
             />
           </SimpleGrid>
+        </>
+      )}
+      <DashboardNotices />
+      {dashboard.isError ? (
+        <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
+      ) : empty ? (
+        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+          <Stack gap="lg">
+            <GettingStarted />
+            <SetupChecklist />
+          </Stack>
+          <Stack gap="lg">
+            <BusinessSummary />
+            <RecentActivity />
+          </Stack>
+        </SimpleGrid>
+      ) : (
+        <>
           <SimpleGrid cols={{ base: 1, lg: 3 }} spacing="lg">
             <div className="span-2-lg" style={{ minWidth: 0 }}>
               <MonthlyChart data={data} loading={loading} />
             </div>
             <CategoryBreakdown data={data} loading={loading} />
           </SimpleGrid>
-          <KeyDates />
           <SimpleGrid cols={{ base: 1, md: 2, lg: 3 }} spacing="lg">
             <RecentInvoices data={data} />
             <Stack gap="lg">
