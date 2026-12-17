@@ -93,6 +93,7 @@ Everything below works in the current release. Click a section to expand it.
 
 - Income tax estimated for each year by IRD's bands, after tax your customers withheld
 - Provisional tax by IRD's standard option, with each instalment's due date and what's been paid
+- IRD's own figures from myIR (provisional tax set, assessed residual income tax, penalties and transfers) replace the estimates, so instalments and refunds match IRD
 - Terminal tax and refunds, with key dates (GST, provisional and terminal tax, the return, year end)
   and the days left on the dashboard
 - ACC levies for the year: the earners' levy, your industry's work levy and the Working Safer levy,

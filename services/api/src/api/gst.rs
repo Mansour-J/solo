@@ -3,13 +3,15 @@
 
 use axum::Json;
 use axum::extract::State;
+use axum::http::StatusCode;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
 use crate::context::BusinessContext;
 use crate::error::AppResult;
+use crate::repositories::ird_figures::IrdFigures;
 use crate::services::gst_returns::{self, GstReturnBoxes, GstReturns};
-use crate::services::income_tax::{self, AccSettings, IncomeTax};
+use crate::services::income_tax::{self, AccSettings, IncomeTax, IrdFiguresInput};
 use crate::state::AppState;
 
 /// Every GST return period from the first GST record to today, with its IRD due date, the GST to pay
@@ -67,10 +69,46 @@ async fn save_acc_settings(
     ))
 }
 
+/// Records IRD's own figures for an income year, from myIR: the provisional tax IRD set, the residual
+/// income tax on its assessment, and its penalties, interest and transfers. The year's instalments,
+/// terminal tax and refund then follow IRD's figures instead of Solo's estimates.
+#[utoipa::path(put, path = "/{business_id}/income-tax/ird-figures", tag = "gst", params(("business_id" = uuid::Uuid, Path)),
+    request_body = IrdFiguresInput,
+    responses((status = OK, body = IrdFigures), (status = UNPROCESSABLE_ENTITY, body = crate::error::ErrorBody)))]
+async fn save_ird_figures(
+    State(state): State<AppState>,
+    ctx: BusinessContext,
+    super::extract::ApiJson(input): super::extract::ApiJson<IrdFiguresInput>,
+) -> AppResult<Json<IrdFigures>> {
+    Ok(Json(
+        income_tax::save_ird_figures(&state, &ctx, input).await?,
+    ))
+}
+
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct IncomeYearQuery {
+    /// The last day of the income year.
+    pub year_end: chrono::NaiveDate,
+}
+
+/// Removes IRD's figures for an income year, so Solo's estimates apply again.
+#[utoipa::path(delete, path = "/{business_id}/income-tax/ird-figures", tag = "gst", params(("business_id" = uuid::Uuid, Path), IncomeYearQuery),
+    responses((status = NO_CONTENT), (status = NOT_FOUND, body = crate::error::ErrorBody)))]
+async fn delete_ird_figures(
+    State(state): State<AppState>,
+    ctx: BusinessContext,
+    super::extract::ApiQuery(q): super::extract::ApiQuery<IncomeYearQuery>,
+) -> AppResult<StatusCode> {
+    income_tax::delete_ird_figures(&state, &ctx, q.year_end).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(list_returns))
         .routes(routes!(return_boxes))
         .routes(routes!(get_income_tax))
         .routes(routes!(save_acc_settings))
+        .routes(routes!(save_ird_figures, delete_ird_figures))
 }

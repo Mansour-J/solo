@@ -869,6 +869,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/income-tax/ird-figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Records IRD's own figures for an income year, from myIR: the provisional tax IRD set, the residual
+         *     income tax on its assessment, and its penalties, interest and transfers. The year's instalments,
+         *     terminal tax and refund then follow IRD's figures instead of Solo's estimates.
+         */
+        put: operations["gst_save_ird_figures"];
+        post?: never;
+        /** Removes IRD's figures for an income year, so Solo's estimates apply again. */
+        delete: operations["gst_delete_ird_figures"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/income/{income_id}": {
         parameters: {
             query?: never;
@@ -3483,6 +3505,57 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        IrdFigures: {
+            notes: string;
+            /**
+             * Format: int64
+             * @description Penalties and interest, less credits transferred in, plus credits transferred out (net).
+             */
+            other_charges: number;
+            /**
+             * Format: int64
+             * @description Provisional tax IRD set for the year (minor units); `null`: Solo's standard-option estimate.
+             */
+            provisional_tax?: number | null;
+            /**
+             * Format: int64
+             * @description Residual income tax as IRD assessed it (minor units); `null`: Solo's estimate.
+             */
+            residual_income_tax?: number | null;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: date */
+            year_end: string;
+        };
+        /**
+         * @description IRD's figures for one income year, from myIR. Every figure is optional: leave out what IRD
+         *     hasn't set yet (a year not yet assessed has no residual income tax).
+         */
+        IrdFiguresInput: {
+            notes?: string;
+            /**
+             * Format: int64
+             * @description Penalties and interest charged, less credits transferred in from other years or taxes, plus
+             *     credits transferred out (net, minor units; negative overall when more came in).
+             */
+            other_charges?: number;
+            /**
+             * Format: int64
+             * @description The provisional tax IRD set for the year (myIR's "Provisional tax amount"), minor units.
+             */
+            provisional_tax?: number | null;
+            /**
+             * Format: int64
+             * @description The residual income tax on IRD's assessment of the IR3 return, minor units; negative when
+             *     tax credits exceed the tax.
+             */
+            residual_income_tax?: number | null;
+            /**
+             * Format: date
+             * @description The last day of the income year.
+             */
+            year_end: string;
+        };
         ItemRow: {
             description: string;
             /** Format: int64 */
@@ -4628,17 +4701,19 @@ export interface components {
             income: number;
             /** Format: int64 */
             income_tax: number;
+            ird?: components["schemas"]["IrdFigures"] | null;
             /** @description e.g. "FY2026". */
             label: string;
             payments: components["schemas"]["TaxPayment"][];
             /**
              * Format: int64
-             * @description Provisional tax for this year (last year's RIT + 5%), when last year's RIT was over $5,000.
+             * @description Provisional tax for this year: IRD's when recorded, otherwise the standard option (last
+             *     year's RIT + 5%) when last year's RIT was over $5,000.
              */
             provisional_tax?: number | null;
             /**
              * Format: int64
-             * @description `income_tax − withholding_tax`: negative is a refund.
+             * @description Solo's estimate, `income_tax − withholding_tax`: negative is a refund.
              */
             residual_income_tax: number;
             /** Format: date */
@@ -7290,6 +7365,69 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    gst_save_ird_figures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IrdFiguresInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IrdFigures"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    gst_delete_ird_figures: {
+        parameters: {
+            query: {
+                /** @description The last day of the income year. */
+                year_end: string;
+            };
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -12,6 +12,7 @@ pub mod expenses;
 pub mod home_office;
 pub mod insights;
 pub mod invoices;
+pub mod ird_figures;
 pub mod ledger;
 pub mod mileage;
 pub mod quotes;

@@ -8,6 +8,7 @@ import { useCurrentBusiness } from '@/features/businesses/api';
 import { MovementForm } from '@/features/yearend/MovementsPanel';
 import { formatDate } from '@/lib/format';
 import { AccLevies } from './AccLevies';
+import { IrdFigures } from './IrdFigures';
 import { PAYMENT_STATUS, percent, useIncomeTax, type TaxPayment, type TaxYear } from './api';
 
 function StatusBadge({ status }: { status: TaxPayment['status'] }) {
@@ -197,26 +198,18 @@ export function IncomeTaxPage() {
         >
           <Stack gap="lg">
             <YearEstimate year={year} currency={business.currency} />
-            {year.provisional_tax !== null && year.provisional_tax !== undefined ? (
-              <Text size="sm">
-                Provisional tax for {year.label}: <MoneyText value={year.provisional_tax} currency={business.currency} size="sm" fw={600} />
-                , last year’s residual income tax plus 5% (IRD’s standard option), because it was over $5,000.
-              </Text>
-            ) : (
-              <Text size="sm" c="dimmed">
-                No provisional tax for {year.label}: the year before’s residual income tax was $5,000 or less, or isn’t recorded here.
-              </Text>
-            )}
+            <IrdFigures key={year.label} year={year} />
             <Payments year={year} currency={business.currency} onPay={setPaying} />
           </Stack>
         </SectionCard>
         <AccLevies year={year} settings={data.acc_settings} />
         <Text size="xs" c="dimmed">
-          An estimate from your business records only: other income (wages, interest, rent), tax credits and losses aren’t included.
-          Payments recorded under Year end › Money in and out (income tax paid to IRD) settle the earliest due date first. Under IRD’s
-          standard option, when your residual income tax is under $60,000 IRD doesn’t charge interest before the terminal tax date (the safe
-          harbour), though late payment penalties can still apply. Terminal tax is due 7 February (7 April if you have a tax agent); dates
-          on a weekend or public holiday move to the next working day. Check with IRD or your accountant before you rely on these figures.
+          An estimate from your business records only: other income (wages, interest, rent), tax credits and losses aren’t included until
+          you enter IRD’s figures for the year, which then set the instalments and terminal tax. Payments recorded under Year end › Money in
+          and out (income tax paid to IRD) settle the earliest due date first. Under IRD’s standard option, when your residual income tax is
+          under $60,000 IRD doesn’t charge interest before the terminal tax date (the safe harbour), though late payment penalties can still
+          apply. Terminal tax is due 7 February (7 April if you have a tax agent); dates on a weekend or public holiday move to the next
+          working day. Check with IRD or your accountant before you rely on these figures.
         </Text>
       </Stack>
     );

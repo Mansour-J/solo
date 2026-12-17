@@ -55,7 +55,8 @@ pub async fn has_financial_records(conn: &mut PgConnection, _business_id: Uuid) 
              OR EXISTS (SELECT 1 FROM quotes) OR EXISTS (SELECT 1 FROM expenses)
              OR EXISTS (SELECT 1 FROM mileage_trips) OR EXISTS (SELECT 1 FROM cash_movements)
              OR EXISTS (SELECT 1 FROM fixed_assets)
-             OR EXISTS (SELECT 1 FROM home_office_claims)",
+             OR EXISTS (SELECT 1 FROM home_office_claims)
+             OR EXISTS (SELECT 1 FROM income_tax_ird_figures)",
     )
     .fetch_one(conn)
     .await?;
@@ -98,7 +99,7 @@ macro_rules! export_table {
 /// Every record of the business for the account export, keyed by table. Row-level security limits
 /// each query to the current business.
 pub async fn export_records(conn: &mut PgConnection, _business_id: Uuid) -> AppResult<Value> {
-    let tables: [(&str, &str); 32] = [
+    let tables: [(&str, &str); 33] = [
         ("customers", export_table!("customers")),
         ("invoices", export_table!("invoices")),
         ("invoice_items", export_table!("invoice_items")),
@@ -129,6 +130,10 @@ pub async fn export_records(conn: &mut PgConnection, _business_id: Uuid) -> AppR
         ("cash_movements", export_table!("cash_movements")),
         ("fixed_assets", export_table!("fixed_assets")),
         ("home_office_claims", export_table!("home_office_claims")),
+        (
+            "income_tax_ird_figures",
+            export_table!("income_tax_ird_figures"),
+        ),
         ("asset_use_reviews", export_table!("asset_use_reviews")),
         ("asset_disposals", export_table!("asset_disposals")),
         (

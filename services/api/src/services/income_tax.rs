@@ -1,10 +1,12 @@
 //! Income tax for each income year: taxable income from the journal, tax by IRD's bands, tax already
-//! withheld (schedular payments), residual income tax (RIT), provisional tax under the standard option
-//! and terminal tax, with the income tax payments recorded settling them oldest first.
+//! withheld (schedular payments), residual income tax (RIT), provisional tax (IRD's, or the standard
+//! option) and terminal tax, with the income tax payments recorded settling them oldest first.
 //!
 //! An estimate from the business's records only: other income (wages, interest, rent), tax credits
-//! and losses carried forward aren't known here. ACC levies are estimated on the same profit
-//! (`domain::acc`), with the owner's work levy rate and whether they work full-time.
+//! and losses carried forward aren't known here. When the owner records IRD's own figures for a year
+//! (the provisional tax IRD set, the residual income tax as assessed, and penalties, interest and
+//! transfers), those are used instead. ACC levies are estimated on the same profit (`domain::acc`),
+//! with the owner's work levy rate and whether they work full-time.
 
 use chrono::{Duration, NaiveDate};
 use rust_decimal::Decimal;
@@ -16,10 +18,12 @@ use crate::context::BusinessContext;
 use crate::domain::acc::{self, AccRates, Adjustment};
 use crate::domain::business::{self, ReportingBasis};
 use crate::domain::gst_returns::{self, GstPeriod};
-use crate::domain::income_tax::{self, Band};
-use crate::error::{AppResult, FieldErrors};
+use crate::domain::income_tax::{self, Band, IrdYear};
+use crate::error::{AppError, AppResult, FieldErrors};
+use crate::repositories::ird_figures::{self, FigureFields, IrdFigures};
 use crate::repositories::{annual, audit, reports as repo, tax_rates};
 use crate::services::businesses::business_today;
+use crate::services::invoices::clean;
 use crate::services::invoices::load_business;
 use crate::state::AppState;
 
@@ -127,10 +131,14 @@ pub struct TaxYear {
     pub income_tax: i64,
     /// Tax customers withheld from payments (schedular payments) in the year.
     pub withholding_tax: i64,
-    /// `income_tax − withholding_tax`: negative is a refund.
+    /// Solo's estimate, `income_tax − withholding_tax`: negative is a refund.
     pub residual_income_tax: i64,
-    /// Provisional tax for this year (last year's RIT + 5%), when last year's RIT was over $5,000.
+    /// Provisional tax for this year: IRD's when recorded, otherwise the standard option (last
+    /// year's RIT + 5%) when last year's RIT was over $5,000.
     pub provisional_tax: Option<i64>,
+    /// IRD's own figures for the year, when the owner has recorded them; they take precedence over
+    /// Solo's estimates for the instalments and terminal tax.
+    pub ird: Option<IrdFigures>,
     pub payments: Vec<TaxPayment>,
     /// ACC levies on this year's profit; `null` for years before Solo has ACC's rates (2024-25).
     pub acc: Option<AccEstimate>,
@@ -245,6 +253,7 @@ pub async fn summary(state: &AppState, ctx: &BusinessContext) -> AppResult<Incom
                 withholding_tax: withholding,
                 residual_income_tax: tax - withholding,
                 provisional_tax: None,
+                ird: None,
                 payments: Vec::new(),
                 acc,
             });
@@ -253,16 +262,27 @@ pub async fn summary(state: &AppState, ctx: &BusinessContext) -> AppResult<Incom
         }
     }
     let (paid, refunded) = repo::income_tax_settlements(&mut tx).await?;
+    let mut recorded = ird_figures::list(&mut tx).await?;
     tx.commit().await?;
 
-    // Provisional tax from the year before, then terminal tax for what's left.
-    for i in 0..years.len() {
-        let provisional = i
-            .checked_sub(1)
-            .and_then(|p| income_tax::standard_provisional(years[p].residual_income_tax));
-        let year = &mut years[i];
+    // Provisional tax (IRD's, or the standard option from last year's RIT), then terminal tax for
+    // what's left, with IRD's penalties, interest and transfers.
+    let mut last_rit = None;
+    for year in &mut years {
+        year.ird = recorded
+            .iter()
+            .position(|f| f.year_end == year.end)
+            .map(|i| recorded.swap_remove(i));
+        let ird = year.ird.as_ref().map_or(IrdYear::default(), |f| IrdYear {
+            provisional_tax: f.provisional_tax,
+            residual_income_tax: f.residual_income_tax,
+            other_charges: f.other_charges,
+        });
+        let owed = income_tax::year_tax(year.residual_income_tax, last_rit, ird);
+        last_rit = Some(owed.residual_income_tax);
+        let provisional = owed.provisional_tax;
         year.provisional_tax = provisional;
-        if let Some(total) = provisional {
+        if let Some(total) = provisional.filter(|&t| t > 0) {
             let dates = income_tax::instalment_dates(year.start, six_monthly);
             let count = dates.len();
             for (n, (due, amount)) in dates
@@ -278,7 +298,7 @@ pub async fn summary(state: &AppState, ctx: &BusinessContext) -> AppResult<Incom
                 ));
             }
         }
-        let terminal = year.residual_income_tax - provisional.unwrap_or(0);
+        let terminal = owed.terminal;
         year.payments.push(new_payment(
             TaxPaymentKind::Terminal,
             if terminal < 0 {
@@ -420,6 +440,141 @@ pub async fn save_acc_settings(
         work_levy_rate,
         full_time,
     })
+}
+
+/// IRD's figures for one income year, from myIR. Every figure is optional: leave out what IRD
+/// hasn't set yet (a year not yet assessed has no residual income tax).
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct IrdFiguresInput {
+    /// The last day of the income year.
+    pub year_end: NaiveDate,
+    /// The provisional tax IRD set for the year (myIR's "Provisional tax amount"), minor units.
+    pub provisional_tax: Option<i64>,
+    /// The residual income tax on IRD's assessment of the IR3 return, minor units; negative when
+    /// tax credits exceed the tax.
+    pub residual_income_tax: Option<i64>,
+    /// Penalties and interest charged, less credits transferred in from other years or taxes, plus
+    /// credits transferred out (net, minor units; negative overall when more came in).
+    #[serde(default)]
+    pub other_charges: i64,
+    #[serde(default)]
+    pub notes: String,
+}
+
+/// Up to $100 million either way, in minor units.
+const MAX_FIGURE: i64 = 10_000_000_000;
+
+/// Records IRD's figures for an income year; instalments, terminal tax and refunds then follow them.
+pub async fn save_ird_figures(
+    state: &AppState,
+    ctx: &BusinessContext,
+    input: IrdFiguresInput,
+) -> AppResult<IrdFigures> {
+    let mut errors = FieldErrors::new();
+    let notes = clean(&input.notes, 1000, "notes", &mut errors);
+    if let Some(p) = input.provisional_tax {
+        errors.check(
+            (0..=MAX_FIGURE).contains(&p),
+            "provisional_tax",
+            "Enter the provisional tax IRD set for the year, or leave it empty.",
+        );
+    }
+    if let Some(rit) = input.residual_income_tax {
+        errors.check(
+            (-MAX_FIGURE..=MAX_FIGURE).contains(&rit),
+            "residual_income_tax",
+            "Enter the residual income tax on IRD’s assessment, or leave it empty.",
+        );
+    }
+    errors.check(
+        (-MAX_FIGURE..=MAX_FIGURE).contains(&input.other_charges),
+        "other_charges",
+        "Enter IRD’s penalties, interest and transfers for the year, or 0.",
+    );
+    errors.into_result()?;
+    let mut tx = state
+        .db
+        .begin_business(ctx.user_id(), ctx.business_id)
+        .await?;
+    let business = load_business(&mut tx, ctx.business_id).await?;
+    let (month, day) = (
+        business.financial_year_start_month as u32,
+        business.financial_year_start_day as u32,
+    );
+    let (_, end) = business::financial_year(input.year_end, month, day);
+    let (_, current_end) = business::financial_year(business_today(&business.timezone), month, day);
+    if end != input.year_end || end > current_end {
+        return Err(AppError::validation(
+            "year_end",
+            "Choose the last day of this or an earlier income year.",
+        ));
+    }
+    let before = ird_figures::find(&mut tx, input.year_end).await?;
+    let saved = ird_figures::save(
+        &mut tx,
+        ctx.business_id,
+        ctx.user_id(),
+        &FigureFields {
+            year_end: input.year_end,
+            provisional_tax: input.provisional_tax,
+            residual_income_tax: input.residual_income_tax,
+            other_charges: input.other_charges,
+            notes,
+        },
+    )
+    .await?;
+    audit::record(
+        &mut tx,
+        &ctx.actor(),
+        audit::Entry {
+            business_id: Some(ctx.business_id),
+            action: "income_tax.ird_figures_saved",
+            entity_type: "business",
+            entity_id: Some(ctx.business_id),
+            summary: format!(
+                "Recorded IRD’s income tax figures for {}",
+                business::financial_year_label(input.year_end)
+            ),
+            changes: json!({ "before": before, "after": saved }),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(saved)
+}
+
+/// Removes IRD's figures for an income year: Solo's estimates apply again.
+pub async fn delete_ird_figures(
+    state: &AppState,
+    ctx: &BusinessContext,
+    year_end: NaiveDate,
+) -> AppResult<()> {
+    let mut tx = state
+        .db
+        .begin_business(ctx.user_id(), ctx.business_id)
+        .await?;
+    let Some(before) = ird_figures::find(&mut tx, year_end).await? else {
+        return Err(AppError::NotFound("IRD figures"));
+    };
+    ird_figures::delete(&mut tx, year_end).await?;
+    audit::record(
+        &mut tx,
+        &ctx.actor(),
+        audit::Entry {
+            business_id: Some(ctx.business_id),
+            action: "income_tax.ird_figures_deleted",
+            entity_type: "business",
+            entity_id: Some(ctx.business_id),
+            summary: format!(
+                "Removed IRD’s income tax figures for {}",
+                business::financial_year_label(year_end)
+            ),
+            changes: json!({ "before": before, "after": null }),
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(())
 }
 
 fn new_payment(
