@@ -2,6 +2,7 @@ import {
   BarChart3,
   BookOpen,
   CalendarCheck,
+  CalendarClock,
   Car,
   FileSignature,
   FileText,
@@ -80,6 +81,7 @@ export const NAV_TREE: (NavItem | NavGroup)[] = [
       { key: 'reports', label: 'Reports', path: '/reports', icon: BarChart3 },
       { key: 'insights', label: 'Insights', path: '/insights', icon: Lightbulb },
       { key: 'allocations', label: 'Allocations', path: '/allocations', icon: PiggyBank },
+      { key: 'key-dates', label: 'Key dates', path: '/key-dates', icon: CalendarClock },
     ],
   },
 ];

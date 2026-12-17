@@ -5141,6 +5141,56 @@
         }
       }
     },
+    "/api/v1/businesses/{business_id}/key-dates/year": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Every key date in one financial year, passed and ahead, with what was paid or is still owed, for\nPlanning › Key dates. Years run from the books' first to next year.",
+        "operationId": "dashboard_get_key_dates_year",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Any day in the financial year to show; today's year when absent.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyDatesYear"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/businesses/{business_id}/logo": {
       "get": {
         "tags": [
@@ -12790,6 +12840,19 @@
           "year_end"
         ]
       },
+      "KeyDateStatus": {
+        "type": "string",
+        "description": "Where a date in the year stands.",
+        "enum": [
+          "overdue",
+          "due_soon",
+          "upcoming",
+          "paid",
+          "refund_due",
+          "refunded",
+          "passed"
+        ]
+      },
       "KeyDateUrgency": {
         "type": "string",
         "enum": [
@@ -12811,6 +12874,53 @@
               "$ref": "#/components/schemas/KeyDate"
             },
             "description": "Overdue first, then by date; at most six."
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "KeyDatesYear": {
+        "type": "object",
+        "required": [
+          "today",
+          "label",
+          "start",
+          "end",
+          "earliest",
+          "latest",
+          "items"
+        ],
+        "properties": {
+          "earliest": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the earliest year that can be shown: the books' first financial year."
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearKeyDate"
+            },
+            "description": "Every date in the year, in date order."
+          },
+          "label": {
+            "type": "string",
+            "description": "\"FY2027\"."
+          },
+          "latest": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the latest year that can be shown: next financial year."
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
           },
           "today": {
             "type": "string",
@@ -16598,6 +16708,66 @@
           "truck",
           "other"
         ]
+      },
+      "YearKeyDate": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "detail",
+          "date",
+          "days_left",
+          "outstanding",
+          "estimate",
+          "status",
+          "link"
+        ],
+        "properties": {
+          "amount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The return's or payment's amount (minor units): positive to pay, negative a refund. Absent\nwhen there is nothing to pay or it isn't known yet."
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "days_left": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Days from today: negative once the date has passed."
+          },
+          "detail": {
+            "type": "string",
+            "description": "What it's for, e.g. \"1 Oct – 30 Nov 2026\" or \"Instalment 2 of 3, FY2027\"."
+          },
+          "estimate": {
+            "type": "boolean",
+            "description": "The amount can still change: a GST period or income year in progress, or next year's\nprovisional tax worked out from this year's estimate."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/KeyDateKind"
+          },
+          "link": {
+            "type": "string",
+            "description": "The client route that deals with it."
+          },
+          "outstanding": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of `amount`, what is still to pay or receive."
+          },
+          "status": {
+            "$ref": "#/components/schemas/KeyDateStatus"
+          },
+          "title": {
+            "type": "string",
+            "description": "\"GST return\", \"Provisional tax\"."
+          }
+        }
       }
     },
     "securitySchemes": {

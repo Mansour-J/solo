@@ -22,7 +22,7 @@ use crate::services::expenses::{
 };
 use crate::services::income::{self, IncomeInput, IncomePage};
 use crate::services::invoices::ReasonInput;
-use crate::services::key_dates::{self, KeyDates};
+use crate::services::key_dates::{self, KeyDates, KeyDatesYear};
 use crate::state::AppState;
 
 #[derive(Deserialize, IntoParams)]
@@ -365,6 +365,25 @@ async fn get_key_dates(
     Ok(Json(key_dates::upcoming(&state, &ctx).await?))
 }
 
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct KeyDatesYearQuery {
+    /// Any day in the financial year to show; today's year when absent.
+    pub date: Option<NaiveDate>,
+}
+
+/// Every key date in one financial year, passed and ahead, with what was paid or is still owed, for
+/// Planning › Key dates. Years run from the books' first to next year.
+#[utoipa::path(get, path = "/{business_id}/key-dates/year", tag = "dashboard", params(("business_id" = Uuid, Path), KeyDatesYearQuery),
+    responses((status = OK, body = KeyDatesYear), (status = UNPROCESSABLE_ENTITY, body = ErrorBody)))]
+async fn get_key_dates_year(
+    State(state): State<AppState>,
+    ctx: BusinessContext,
+    ApiQuery(q): ApiQuery<KeyDatesYearQuery>,
+) -> AppResult<Json<KeyDatesYear>> {
+    Ok(Json(key_dates::year(&state, &ctx, q.date).await?))
+}
+
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(list, create))
@@ -379,4 +398,5 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_income, update_income, delete_income))
         .routes(routes!(get_dashboard))
         .routes(routes!(get_key_dates))
+        .routes(routes!(get_key_dates_year))
 }

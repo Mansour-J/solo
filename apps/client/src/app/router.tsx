@@ -10,6 +10,7 @@ import { invoiceRoutes } from '@/features/invoices/routes';
 import { allocationRoutes } from '@/features/allocations/routes';
 import { reportRoutes } from '@/features/reports/routes';
 import { insightRoutes } from '@/features/insights/routes';
+import { keyDateRoutes } from '@/features/keydates/routes';
 import { yearEndRoutes } from '@/features/yearend/routes';
 import { mileageRoutes } from '@/features/mileage/routes';
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
@@ -44,6 +45,7 @@ export const appRoutes: RouteObject[] = [
               ...gstRoutes,
               ...incomeTaxRoutes,
               ...insightRoutes,
+              ...keyDateRoutes,
               ...yearEndRoutes,
               ...guideRoutes,
               ...settingsRoutes,

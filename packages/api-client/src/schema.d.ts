@@ -1146,6 +1146,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/key-dates/year": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every key date in one financial year, passed and ahead, with what was paid or is still owed, for
+         *     Planning › Key dates. Years run from the books' first to next year.
+         */
+        get: operations["dashboard_get_key_dates_year"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/logo": {
         parameters: {
             query?: never;
@@ -3625,6 +3645,33 @@ export interface components {
             /** Format: date */
             today: string;
         };
+        /**
+         * @description Where a date in the year stands.
+         * @enum {string}
+         */
+        KeyDateStatus: "overdue" | "due_soon" | "upcoming" | "paid" | "refund_due" | "refunded" | "passed";
+        KeyDatesYear: {
+            /**
+             * Format: date
+             * @description The first day of the earliest year that can be shown: the books' first financial year.
+             */
+            earliest: string;
+            /** Format: date */
+            end: string;
+            /** @description Every date in the year, in date order. */
+            items: components["schemas"]["YearKeyDate"][];
+            /** @description "FY2027". */
+            label: string;
+            /**
+             * Format: date
+             * @description The last day of the latest year that can be shown: next financial year.
+             */
+            latest: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            today: string;
+        };
         /** @enum {string} */
         KeyDateUrgency: "overdue" | "due_soon" | "upcoming";
         /**
@@ -4984,6 +5031,39 @@ export interface components {
         };
         /** @enum {string} */
         VehicleType: "car" | "van" | "ute" | "motorcycle" | "truck" | "other";
+        YearKeyDate: {
+            /**
+             * Format: int64
+             * @description The return's or payment's amount (minor units): positive to pay, negative a refund. Absent
+             *     when there is nothing to pay or it isn't known yet.
+             */
+            amount?: number | null;
+            /** Format: date */
+            date: string;
+            /**
+             * Format: int64
+             * @description Days from today: negative once the date has passed.
+             */
+            days_left: number;
+            /** @description What it's for, e.g. "1 Oct – 30 Nov 2026" or "Instalment 2 of 3, FY2027". */
+            detail: string;
+            /**
+             * @description The amount can still change: a GST period or income year in progress, or next year's
+             *     provisional tax worked out from this year's estimate.
+             */
+            estimate: boolean;
+            kind: components["schemas"]["KeyDateKind"];
+            /** @description The client route that deals with it. */
+            link: string;
+            /**
+             * Format: int64
+             * @description Of `amount`, what is still to pay or receive.
+             */
+            outstanding: number;
+            status: components["schemas"]["KeyDateStatus"];
+            /** @description "GST return", "Provisional tax". */
+            title: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -8033,6 +8113,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KeyDates"];
+                };
+            };
+        };
+    };
+    dashboard_get_key_dates_year: {
+        parameters: {
+            query?: {
+                /** @description Any day in the financial year to show; today's year when absent. */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyDatesYear"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };

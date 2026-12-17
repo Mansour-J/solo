@@ -324,6 +324,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         link: { to: '/dashboard', label: 'Open the dashboard' },
       },
       {
+        title: 'See your whole year of key dates',
+        body: 'Go to **Planning › Key dates** (or **View all** on the dashboard’s **Key dates**) for every IRD date in your financial year, in order: GST returns, provisional and terminal tax, your income tax return (IR3) and the year end. Dates that have passed are grey, marked **Paid**, **Passed** or **Overdue**; the ones ahead are in colour, with how many days are left. **Today** sits between them. Move to another year with **Previous year** and **Next year**, back to your first year in the books or on to next year.',
+        tip: 'Next year’s provisional tax is marked **Estimate**: it’s this year’s tax plus 5% (IRD’s standard option), so it changes as the year goes on.',
+        link: { to: '/key-dates', label: 'Open key dates' },
+      },
+      {
         title: 'Set money aside with allocations',
         body: `On **Allocations**, add rules that set aside part of each payment you receive, for example 20% for income tax. When you record money received, ${BRAND.name} proposes the split under **To review** and you choose **Confirm allocation** or **Skip**. Payments from before you had rules can be added with **Allocate earlier payments**. When you use money you set aside, such as paying IRD from your income tax savings, choose **Record spending** on the **Spending** tab so the balance stays true. It’s a plan: the app never moves money.`,
         link: { to: '/allocations', label: 'Open allocations' },

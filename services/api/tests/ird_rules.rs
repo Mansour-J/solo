@@ -1164,6 +1164,258 @@ async fn the_dashboard_lists_upcoming_key_dates_with_the_days_left() {
     );
 }
 
+/// The key dates of one financial year (Planning › Key dates), as `(kind, date, detail)`.
+fn kinds_dates(year: &Value) -> Vec<(String, String, String)> {
+    year["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .map(|i| {
+            (
+                i["kind"].as_str().expect("kind").to_owned(),
+                i["date"].as_str().expect("date").to_owned(),
+                i["detail"].as_str().expect("detail").to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn planning_shows_every_key_date_in_a_year_passed_and_ahead() {
+    let b = Books::new("ird-key-dates-year", "payments", "2026-01-01").await;
+    // $1,000 + GST invoiced and paid in February 2026, the GST never paid: the February–March
+    // return is overdue, and FY2026's terminal tax is $105 (10.5%).
+    let invoice = b
+        .invoice(
+            "2026-02-10",
+            json!([line("Consulting", "1", 100_000, "standard")]),
+            false,
+        )
+        .await;
+    b.pay(&invoice, "2026-02-20", 115_000, 0).await;
+
+    let year = b
+        .ok("GET", "/key-dates/year?date=2026-05-07", json!(null))
+        .await;
+    assert_eq!(year["label"], "FY2027", "{year}");
+    assert_eq!(year["start"], "2026-04-01");
+    assert_eq!(year["end"], "2027-03-31");
+    assert_eq!(year["earliest"], "2025-04-01", "the books' first year");
+    let today = year["today"].as_str().expect("today");
+    let items = year["items"].as_array().expect("items");
+
+    // Every two-monthly GST return due in the year, on IRD's dates (a weekend moves to the Monday).
+    let gst: Vec<&str> = items
+        .iter()
+        .filter(|i| i["kind"] == "gst_return")
+        .map(|i| i["date"].as_str().expect("date"))
+        .collect();
+    assert_eq!(
+        gst,
+        [
+            "2026-05-07",
+            "2026-06-29",
+            "2026-08-28",
+            "2026-10-28",
+            "2027-01-15",
+            "2027-03-01"
+        ],
+        "{year}"
+    );
+    let overdue = &items[0];
+    assert_eq!(overdue["date"], "2026-05-07");
+    assert_eq!(overdue["detail"], "1 Feb – 31 Mar 2026");
+    assert_eq!(overdue["status"], "overdue");
+    assert_eq!(overdue["amount"], 15_000);
+    assert_eq!(overdue["outstanding"], 15_000);
+    assert_eq!(overdue["link"], "/gst");
+
+    let dates = kinds_dates(&year);
+    assert!(
+        dates.contains(&(
+            "income_tax_return".into(),
+            "2026-07-07".into(),
+            "For FY2026, without a tax agent".into()
+        )),
+        "{year}"
+    );
+    let terminal = items
+        .iter()
+        .find(|i| i["kind"] == "terminal_tax")
+        .expect("terminal tax");
+    assert_eq!(terminal["detail"], "Terminal tax, FY2026");
+    assert!(
+        terminal["date"]
+            .as_str()
+            .expect("date")
+            .starts_with("2027-02")
+    );
+    assert_eq!(terminal["amount"], 10_500);
+    assert_eq!(terminal["outstanding"], 10_500);
+    assert_eq!(terminal["estimate"], false, "FY2026 has ended");
+    let last = items.last().expect("year end");
+    assert_eq!(last["kind"], "year_end");
+    assert_eq!(last["date"], "2027-03-31");
+
+    // In date order, all in the year, each passed or ahead by today with the days counted from it.
+    let in_order: Vec<&str> = items
+        .iter()
+        .map(|i| i["date"].as_str().expect("date"))
+        .collect();
+    let mut sorted = in_order.clone();
+    sorted.sort();
+    assert_eq!(in_order, sorted);
+    let today_date = chrono::NaiveDate::parse_from_str(today, "%Y-%m-%d").expect("today");
+    for item in items {
+        let date = item["date"].as_str().expect("date");
+        assert!(("2026-04-01"..="2027-03-31").contains(&date), "{item}");
+        let day = chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").expect("date");
+        assert_eq!(item["days_left"], (day - today_date).num_days(), "{item}");
+        let status = item["status"].as_str().expect("status");
+        if date < today {
+            assert!(
+                ["overdue", "paid", "refund_due", "refunded", "passed"].contains(&status),
+                "{item}"
+            );
+        } else {
+            assert!(
+                ["due_soon", "upcoming", "paid", "refund_due", "refunded"].contains(&status),
+                "{item}"
+            );
+        }
+    }
+
+    // Paying the GST makes the return paid; the date stays where it was.
+    b.ok(
+        "POST",
+        "/cash-movements",
+        json!({ "kind": "gst_payment", "movement_date": "2026-05-07", "amount": 15_000, "description": "GST return" }),
+    )
+    .await;
+    let paid = b
+        .ok("GET", "/key-dates/year?date=2026-05-07", json!(null))
+        .await;
+    assert_eq!(paid["items"][0]["date"], "2026-05-07");
+    assert_eq!(paid["items"][0]["status"], "paid", "{paid}");
+    assert_eq!(paid["items"][0]["outstanding"], 0);
+
+    // Today's year by default; years run from the books' first to next year.
+    let current = b.ok("GET", "/key-dates/year", json!(null)).await;
+    assert_eq!(
+        current["end"], b.business["current_financial_year"]["end"],
+        "{current}"
+    );
+    let first = b
+        .ok("GET", "/key-dates/year?date=2025-04-01", json!(null))
+        .await;
+    assert_eq!(first["label"], "FY2026");
+    assert!(
+        kinds_dates(&first)
+            .iter()
+            .any(|(kind, date, detail)| kind == "gst_return"
+                && date == "2026-03-02"
+                && detail == "1 Dec 2025 – 31 Jan 2026"),
+        "the December–January return is due on 28 February, a Saturday in 2026: {first}"
+    );
+    let auth = b.user.auth();
+    for date in ["2025-03-31", "2099-01-01"] {
+        let refused = b
+            .app
+            .get(&format!("{}/key-dates/year?date={date}", b.base), &auth)
+            .await;
+        assert_eq!(refused.status, StatusCode::UNPROCESSABLE_ENTITY, "{date}");
+        assert!(
+            refused
+                .field_error("date")
+                .is_some_and(|m| m.starts_with("Choose a year from FY2026 to FY")),
+            "{}",
+            refused.body
+        );
+    }
+
+    // Another business can't read them.
+    let other = b.app.register("ird-key-dates-year-other").await;
+    let response = b
+        .app
+        .get(&format!("{}/key-dates/year", b.base), &other.auth())
+        .await;
+    assert_eq!(response.status, StatusCode::NOT_FOUND, "{}", response.body);
+}
+
+#[tokio::test]
+async fn next_years_provisional_tax_is_estimated_from_this_years_tax() {
+    let b = Books::new("ird-key-dates-next", "payments", "2025-01-01").await;
+    let fy = &b.business["current_financial_year"];
+    let start = chrono::NaiveDate::parse_from_str(fy["start"].as_str().expect("start"), "%Y-%m-%d")
+        .expect("start");
+    let end = chrono::NaiveDate::parse_from_str(fy["end"].as_str().expect("end"), "%Y-%m-%d")
+        .expect("end");
+    // $60,000 in last year and again on the first day of this one: $10,220.50 of tax each year, so
+    // provisional tax of $10,731 (+5%, whole dollars) in three instalments of $3,577.
+    for date in [start - chrono::Duration::days(60), start] {
+        let date = date.format("%Y-%m-%d").to_string();
+        let invoice = b
+            .invoice(
+                &date,
+                json!([line("Consulting", "1", 6_000_000, "standard")]),
+                false,
+            )
+            .await;
+        b.pay(&invoice, &date, 6_900_000, 0).await;
+    }
+
+    let next_start = end + chrono::Duration::days(1);
+    let next = b
+        .ok(
+            "GET",
+            &format!("/key-dates/year?date={next_start}"),
+            json!(null),
+        )
+        .await;
+    assert_eq!(
+        next["end"], next["latest"],
+        "next year is the last one: {next}"
+    );
+    let label = next["label"].as_str().expect("label");
+    let this_label = format!("FY{}", end.format("%Y"));
+    let provisional: Vec<&Value> = next["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .filter(|i| i["kind"] == "provisional_tax")
+        .collect();
+    // This year's last instalment (from the income tax page), then next year's first two.
+    let details: Vec<&str> = provisional
+        .iter()
+        .map(|i| i["detail"].as_str().expect("detail"))
+        .collect();
+    assert_eq!(
+        details,
+        [
+            format!("Instalment 3 of 3, {this_label}"),
+            format!("Instalment 1 of 3, {label}"),
+            format!("Instalment 2 of 3, {label}"),
+        ],
+        "{next}"
+    );
+    for (item, estimate) in provisional.iter().zip([false, true, true]) {
+        assert_eq!(item["amount"], 357_700, "{item}");
+        assert_eq!(item["estimate"], estimate, "{item}");
+        assert_eq!(item["status"], "upcoming", "{item}");
+    }
+    // This year's terminal tax is an estimate until the year ends: so far, a refund of the $510.50
+    // paid beyond the tax.
+    let terminal = next["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .find(|i| i["kind"] == "terminal_tax")
+        .expect("terminal tax");
+    assert_eq!(terminal["detail"], format!("Refund, {this_label}"));
+    assert_eq!(terminal["amount"], -51_050, "{terminal}");
+    assert_eq!(terminal["estimate"], true, "{terminal}");
+}
+
 #[tokio::test]
 async fn selling_an_asset_recovers_depreciation_or_records_a_loss() {
     // IR260: no depreciation in the year of sale; the sale against the value at the start of that

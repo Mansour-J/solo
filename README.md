@@ -96,6 +96,8 @@ Everything below works in the current release. Click a section to expand it.
 - IRD's own figures from myIR (provisional tax set, assessed residual income tax, penalties and transfers) replace the estimates, so instalments and refunds match IRD
 - Terminal tax and refunds, with key dates (GST, provisional and terminal tax, the return, year end)
   and the days left on the dashboard
+- A whole financial year of key dates under Planning, passed dates greyed out and the ones ahead in
+  colour, with what was paid, what's overdue and next year's provisional tax estimated
 - ACC levies for the year: the earners' levy, your industry's work levy and the Working Safer levy,
   between ACC's minimum and maximum earnings, plus GST
 
