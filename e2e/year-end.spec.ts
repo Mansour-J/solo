@@ -61,8 +61,14 @@ test('withholding tax, drawings and depreciation reach the balance sheet', async
   await page.getByRole('option').first().click();
   await page.getByRole('button', { name: 'Post depreciation' }).click();
   await expect(page.getByText(/Depreciation for the year ending .* posted/)).toBeVisible();
-  // Bought in November: five months to 31 March, 2,400 × 50% × 5/12.
-  await expect(page.getByRole('row', { name: /^Laptop/ }).last()).toContainText('$500.00');
+  // From the month bought (the business's today) to 31 March: 2,400 × 50% × months / 12.
+  const { today } = (await (await page.request.get(`/api/v1/businesses/${await currentBusinessId(page)}`)).json()) as { today: string };
+  const month = Number(today.slice(5, 7));
+  const months = month >= 4 ? 16 - month : 4 - month;
+  const expected = (1_200 * months) / 12;
+  await expect(page.getByRole('row', { name: /^Laptop/ }).last()).toContainText(
+    `$${expected.toLocaleString('en-NZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+  );
 
   // The balance sheet balances: equity = earnings − drawings − tax withheld.
   await openFromSidebar(page, 'Reports');
