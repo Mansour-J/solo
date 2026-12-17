@@ -73,6 +73,13 @@ businesses without recursing through `business_members`.
 | V24 | Cost of sales: `financial_accounts.cost_of_sales` (shown before gross profit; never with `non_deductible`) |
 | V25 | Asset disposals: `asset_disposals` (one per asset, with the outcome), the *Depreciation recovered* and *Loss on disposal* accounts and the `asset_disposal` journal source |
 | V26 | Recurring invoices: `recurring_invoices` (a schedule repeating an invoice's lines; due invoices are created when the app opens) |
+| V27 | `email_settings`: the owner's own mail account (SMTP) for sending documents from the desktop app |
+| V28 | Statement emails (`email_logs.document_type` may be `statement`) and invoice reminder settings |
+| V29 | The weekly notices email: `users.notices_email`, `notices_email_to` and `notices_emailed_at` |
+| V30 | ACC levies: `acc_levy_rates` (reference data by levy year) and the owner's `acc_work_levy_rate` and `acc_full_time` |
+| V31 | `backups`: backups of the books made and restored on this computer (not business-scoped) |
+| V32 | Demo business: `businesses.is_demo` |
+| V33 | `income_tax_ird_figures`: IRD's own figures for an income year (provisional tax set, residual income tax assessed, net penalties, interest and transfers), one per business and year |
 
 ## Integrity rules worth knowing
 

@@ -4017,6 +4017,96 @@
         }
       }
     },
+    "/api/v1/businesses/{business_id}/income-tax/ird-figures": {
+      "put": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "Records IRD's own figures for an income year, from myIR: the provisional tax IRD set, the residual\nincome tax on its assessment, and its penalties, interest and transfers. The year's instalments,\nterminal tax and refund then follow IRD's figures instead of Solo's estimates.",
+        "operationId": "gst_save_ird_figures",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IrdFiguresInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IrdFigures"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "Removes IRD's figures for an income year, so Solo's estimates apply again.",
+        "operationId": "gst_delete_ird_figures",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year_end",
+            "in": "query",
+            "description": "The last day of the income year.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/businesses/{business_id}/income/{income_id}": {
       "get": {
         "tags": [
@@ -12451,6 +12541,87 @@
           }
         }
       },
+      "IrdFigures": {
+        "type": "object",
+        "required": [
+          "year_end",
+          "other_charges",
+          "notes",
+          "updated_at"
+        ],
+        "properties": {
+          "notes": {
+            "type": "string"
+          },
+          "other_charges": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Penalties and interest, less credits transferred in, plus credits transferred out (net)."
+          },
+          "provisional_tax": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Provisional tax IRD set for the year (minor units); `null`: Solo's standard-option estimate."
+          },
+          "residual_income_tax": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Residual income tax as IRD assessed it (minor units); `null`: Solo's estimate."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "year_end": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "IrdFiguresInput": {
+        "type": "object",
+        "description": "IRD's figures for one income year, from myIR. Every figure is optional: leave out what IRD\nhasn't set yet (a year not yet assessed has no residual income tax).",
+        "required": [
+          "year_end"
+        ],
+        "properties": {
+          "notes": {
+            "type": "string"
+          },
+          "other_charges": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Penalties and interest charged, less credits transferred in from other years or taxes, plus\ncredits transferred out (net, minor units; negative overall when more came in)."
+          },
+          "provisional_tax": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The provisional tax IRD set for the year (myIR's \"Provisional tax amount\"), minor units."
+          },
+          "residual_income_tax": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The residual income tax on IRD's assessment of the IR3 return, minor units; negative when\ntax credits exceed the tax."
+          },
+          "year_end": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the income year."
+          }
+        }
+      },
       "ItemRow": {
         "type": "object",
         "required": [
@@ -15613,6 +15784,17 @@
             "type": "integer",
             "format": "int64"
           },
+          "ird": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IrdFigures",
+                "description": "IRD's own figures for the year, when the owner has recorded them; they take precedence over\nSolo's estimates for the instalments and terminal tax."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "label": {
             "type": "string",
             "description": "e.g. \"FY2026\"."
@@ -15629,12 +15811,12 @@
               "null"
             ],
             "format": "int64",
-            "description": "Provisional tax for this year (last year's RIT + 5%), when last year's RIT was over $5,000."
+            "description": "Provisional tax for this year: IRD's when recorded, otherwise the standard option (last\nyear's RIT + 5%) when last year's RIT was over $5,000."
           },
           "residual_income_tax": {
             "type": "integer",
             "format": "int64",
-            "description": "`income_tax − withholding_tax`: negative is a refund."
+            "description": "Solo's estimate, `income_tax − withholding_tax`: negative is a refund."
           },
           "start": {
             "type": "string",

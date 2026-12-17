@@ -49,6 +49,7 @@ const data: IncomeTax = {
       withholding_tax: 600_000,
       residual_income_tax: 422_050,
       provisional_tax: 1_041_800,
+      ird: null,
       acc: {
         liable_earnings: 6_000_000,
         adjustment: 'none',
@@ -97,6 +98,7 @@ const data: IncomeTax = {
       withholding_tax: 1_000_000,
       residual_income_tax: 992_251,
       provisional_tax: null,
+      ird: null,
       acc: null,
       payments: [
         {
@@ -152,6 +154,82 @@ describe('income tax', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'FY2025', hidden: true }));
     expect(await screen.findByText('Income tax estimate, FY2025')).toBeInTheDocument();
     expect(screen.getByText(/No provisional tax for FY2025/)).toBeInTheDocument();
+  });
+
+  it('enters IRD’s figures for a year', async () => {
+    const put: unknown[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const request = input as Request;
+      if (request.method === 'PUT') {
+        put.push(await request.json());
+        return Response.json({
+          year_end: '2025-03-31',
+          provisional_tax: 600_000,
+          residual_income_tax: null,
+          other_charges: -12_000,
+          notes: '',
+          updated_at: '2026-12-17T01:00:00Z',
+        });
+      }
+      return Response.json(data);
+    });
+    renderWithProviders(<IncomeTaxPage />, { path: '/income-tax' });
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Income year' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'FY2025', hidden: true }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Enter IRD’s figures' }));
+    const dialog = await screen.findByRole('dialog', { name: 'IRD’s figures for FY2025' });
+    await userEvent.type(within(dialog).getByRole('textbox', { name: /Provisional tax/ }), '6000');
+    await userEvent.type(within(dialog).getByRole('textbox', { name: /Penalties, interest and transfers/ }), '-120');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(put).toEqual([
+        { year_end: '2025-03-31', provisional_tax: 600_000, residual_income_tax: null, other_charges: -12_000, notes: '' },
+      ]),
+    );
+  });
+
+  it('shows and removes the IRD figures entered', async () => {
+    const deleted: string[] = [];
+    const withIrd: IncomeTax = {
+      ...data,
+      years: [
+        {
+          ...data.years[0]!,
+          provisional_tax: 1_063_700,
+          ird: {
+            year_end: '2026-03-31',
+            provisional_tax: 1_063_700,
+            residual_income_tax: 600_012,
+            other_charges: 5_220,
+            notes: 'From myIR',
+            updated_at: '2026-12-17T01:00:00Z',
+          },
+        },
+        data.years[1]!,
+      ],
+    };
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const request = input as Request;
+      if (request.method === 'DELETE') {
+        deleted.push(request.url);
+        return new Response(null, { status: 204 });
+      }
+      return Response.json(withIrd);
+    });
+    renderWithProviders(<IncomeTaxPage />, { path: '/income-tax' });
+    expect(await screen.findByText(/as IRD set it/)).toBeInTheDocument();
+    expect(screen.getByText(/IRD assessed your residual income tax at/)).toBeInTheDocument();
+    expect(screen.getByText(/of penalties, interest and transfers/)).toBeInTheDocument();
+    expect(screen.getByText(/From myIR/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit IRD’s figures' }));
+    const dialog = await screen.findByRole('dialog', { name: 'IRD’s figures for FY2026' });
+    expect(within(dialog).getByRole('textbox', { name: /Residual income tax/ })).toHaveValue('6000.12');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Remove IRD’s figures for FY2026?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => expect(deleted).toHaveLength(1));
+    expect(deleted[0]).toContain('/income-tax/ird-figures?year_end=2026-03-31');
   });
 
   it('estimates ACC levies and saves the work levy rate', async () => {

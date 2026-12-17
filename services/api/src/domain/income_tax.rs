@@ -111,15 +111,55 @@ pub fn terminal_tax_due(year_end: NaiveDate) -> NaiveDate {
     next_working_day(NaiveDate::from_ymd_opt(month.year(), month.month(), 7).expect("valid date"))
 }
 
-/// `total` split into `n` equal instalments; the last takes any remainder.
+/// Provisional tax `total` split into `n` instalments the way myIR shows them: whole dollars, with
+/// the dollars left over going one each to the last instalments (and any cents to the last), e.g.
+/// $10,636 → $3,545, $3,545, $3,546 and $10,637 → $3,545, $3,546, $3,546.
 pub fn split(total: i64, n: usize) -> Vec<i64> {
     if n == 0 {
         return Vec::new();
     }
-    let each = total / n as i64;
-    let mut parts = vec![each; n];
-    parts[n - 1] = total - each * (n as i64 - 1);
+    let n_i = n as i64;
+    let (dollars, cents) = (total / 100, total % 100);
+    let (each, extra) = (dollars / n_i, dollars % n_i);
+    let mut parts: Vec<i64> = (0..n_i)
+        .map(|i| (each + i64::from(i >= n_i - extra)) * 100)
+        .collect();
+    parts[n - 1] += cents;
     parts
+}
+
+/// What an income year owes IRD once IRD's own figures are known.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct YearTax {
+    /// The residual income tax used: IRD's assessment when recorded, else Solo's estimate.
+    pub residual_income_tax: i64,
+    /// Provisional tax: the amount IRD set when recorded, else the standard option from last year.
+    pub provisional_tax: Option<i64>,
+    /// Terminal tax (negative: a refund): RIT less provisional tax, plus IRD's net penalties,
+    /// interest and transfers.
+    pub terminal: i64,
+}
+
+/// IRD's figures for a year, when the owner has recorded them (all optional).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct IrdYear {
+    pub provisional_tax: Option<i64>,
+    pub residual_income_tax: Option<i64>,
+    pub other_charges: i64,
+}
+
+/// A year's tax from Solo's estimate, last year's RIT (as used, for the standard option) and IRD's
+/// figures, which take precedence.
+pub fn year_tax(estimated_rit: i64, last_year_rit: Option<i64>, ird: IrdYear) -> YearTax {
+    let residual_income_tax = ird.residual_income_tax.unwrap_or(estimated_rit);
+    let provisional_tax = ird
+        .provisional_tax
+        .or_else(|| last_year_rit.and_then(standard_provisional));
+    YearTax {
+        residual_income_tax,
+        provisional_tax,
+        terminal: residual_income_tax - provisional_tax.unwrap_or(0) + ird.other_charges,
+    }
 }
 
 #[cfg(test)]
@@ -183,7 +223,60 @@ mod tests {
         assert_eq!(standard_provisional(1_013_000), Some(1_063_600));
         assert_eq!(standard_provisional(500_000), None, "$5,000 or less: none");
         assert_eq!(standard_provisional(500_100), Some(525_100));
-        assert_eq!(split(1_063_600, 3), [354_533, 354_533, 354_534]);
+    }
+
+    #[test]
+    fn instalments_are_whole_dollars_with_the_leftover_dollars_last() {
+        assert_eq!(split(1_063_600, 3), [354_500, 354_500, 354_600]);
+        assert_eq!(split(1_063_700, 3), [354_500, 354_600, 354_600]);
+        assert_eq!(split(900_000, 3), [300_000, 300_000, 300_000]);
+        assert_eq!(
+            split(1_063_650, 2),
+            [531_800, 531_850],
+            "cents go to the last"
+        );
+        assert_eq!(split(200, 3), [0, 100, 100]);
+        assert!(split(100, 0).is_empty());
+        for (total, n) in [(1_063_699, 3), (5, 2), (987_654_321, 3)] {
+            assert_eq!(split(total, n).iter().sum::<i64>(), total);
+        }
+    }
+
+    #[test]
+    fn irds_figures_take_precedence_over_the_estimates() {
+        // No IRD figures: the estimate, and the standard option from last year's RIT.
+        let estimate = year_tax(900_000, Some(1_013_000), IrdYear::default());
+        assert_eq!(estimate.residual_income_tax, 900_000);
+        assert_eq!(estimate.provisional_tax, Some(1_063_600));
+        assert_eq!(estimate.terminal, 900_000 - 1_063_600, "a refund");
+        // The first year Solo knows has no last year: no provisional tax unless IRD's is recorded.
+        assert_eq!(
+            year_tax(900_000, None, IrdYear::default()).provisional_tax,
+            None
+        );
+
+        // IRD's provisional tax (which counts income outside the business) and its assessment,
+        // with a $50 penalty and a $120 credit transferred in from another year.
+        let ird = IrdYear {
+            provisional_tax: Some(1_100_000),
+            residual_income_tax: Some(950_012),
+            other_charges: 5_000 - 12_000,
+        };
+        let t = year_tax(900_000, Some(1_013_000), ird);
+        assert_eq!(t.residual_income_tax, 950_012);
+        assert_eq!(t.provisional_tax, Some(1_100_000));
+        assert_eq!(t.terminal, 950_012 - 1_100_000 - 7_000);
+
+        // Only the provisional tax known (the year hasn't been assessed yet).
+        let t = year_tax(
+            900_000,
+            None,
+            IrdYear {
+                provisional_tax: Some(600_000),
+                ..IrdYear::default()
+            },
+        );
+        assert_eq!((t.provisional_tax, t.terminal), (Some(600_000), 300_000));
     }
 
     #[test]

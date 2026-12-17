@@ -2942,6 +2942,37 @@
             "dependsOn": [],
             "summary": "When adding an asset costing $1,000 or less (GST-exclusive), offer to deduct it in full in the year bought instead of depreciating it ([IR260](https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir200---ir299/ir260/ir260.pdf)).",
             "criteria": []
+          },
+          {
+            "id": "SL-812",
+            "title": "Enter IRD’s own income tax figures",
+            "section": "phase-8",
+            "status": "Done",
+            "type": "Feature",
+            "priority": "P1",
+            "size": "M",
+            "dependsOn": ["SL-801", "SL-805"],
+            "summary": "Solo’s income tax is an estimate from the business’s records, but IRD’s figures are what’s owed: the provisional tax IRD set counts income outside the business (interest, dividends), the assessed RIT can differ, and penalties, interest and transfers between years change the balance. Without them the Income tax page and **Key dates** disagree with myIR for owners who file themselves.",
+            "criteria": [
+              {
+                "done": true,
+                "text": "Per income year, the owner can record IRD’s provisional tax, the RIT on IRD’s assessment and net penalties, interest and transfers (each optional), edit them and remove them (`PUT`/`DELETE /income-tax/ird-figures`), audited, exported, and isolated between businesses."
+              },
+              {
+                "done": true,
+                "text": "Instalments, terminal tax or refund, overdue amounts and key dates follow IRD’s figures; next year’s standard option uses IRD’s RIT."
+              },
+              {
+                "done": true,
+                "text": "Instalments are split in whole dollars with the leftover dollars on the last ones, as myIR shows them."
+              },
+              {
+                "done": true,
+                "text": "The Income tax page shows which figures are IRD’s, with **Enter IRD’s figures** / **Edit IRD’s figures**; the guide and `docs/product/ird-rules.md` explain it."
+              }
+            ],
+            "code": "`database/migrations/V33__income_tax_ird_figures.sql`, `services/api/src/repositories/ird_figures.rs`, `services/api/src/domain/income_tax.rs`, `services/api/src/services/income_tax.rs`, `apps/client/src/features/incometax/IrdFigures.tsx`",
+            "notes": "Follow-up idea: the estimation option (SL-805’s open criterion) could reuse the recorded provisional tax."
           }
         ]
       }
