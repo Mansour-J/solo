@@ -25,4 +25,6 @@ the `audit` job still flags vulnerable ones. See SL-001 in the backlog to switch
 ## Branch protection
 
 `main` is deliberately not protected: the owner pushes to it directly (SL-009, dropped). CI still runs on
-every push, so check it is green before merging a release pull request.
+every push, so check it is green before merging a release pull request. Merging is automatic: once CI is
+green, Claude Code merges its pull requests and then the release pull request without waiting to be asked
+([release process](release-process.md#merging-is-automatic)).

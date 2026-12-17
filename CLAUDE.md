@@ -92,10 +92,14 @@ so never make it public or copy from its history.
   description becomes the user's changelog line. Use `feat`/`fix` only for changes users notice.
 - **Releases:** semantic versions from release-please (`release-please.yml`, `release-please-config.json`):
   every push to `main` updates the "chore: release X.Y.Z" pull request (versions and `CHANGELOG.md`);
-  merging it (only when the user asks) tags `vX.Y.Z` and
+  merging it tags `vX.Y.Z` and
   `release.yml` builds Linux, Windows and macOS installers and publishes the release
   (`docs/deployment/release-process.md`). GitHub does all building and releasing; nothing is built
   for release on this machine.
+- **Merging is automatic (owner's decision, 2026-12-18): never wait to be asked.** Once CI is green, merge
+  your own pull request (`gh pr merge <n> --rebase --delete-branch`, then fast-forward local `main`), then
+  run `/release`: merge the "chore: release X.Y.Z" pull request and watch the Release workflow. Wait for
+  checks still running; stop and report instead only when CI is red or the Release workflow fails.
 - **Updates must always work** (a broken updater can't ship its own fix): the update code on both sides
   is held at 99% coverage in CI (`docs/development/testing.md`); keep it there when you change it.
 - **Updates:** releases sign update packages with the key in the `TAURI_SIGNING_*` secrets (also in
@@ -129,7 +133,7 @@ Commands (`.claude/commands/`):
 - `/desktop [dev|release|build|smoke]`: run, build or smoke-test the Tauri app.
 - `/sync-docs`: regenerate the API client, check the brand, links, backlog, roadmap, README status and migration table.
 - `/release-check [X.Y.Z]`: pre-release verification (`docs/deployment/release-process.md`).
-- `/release X.Y.Z`: cut a release and watch the workflow. Only when the user asks.
+- `/release X.Y.Z`: cut a release and watch the workflow. Run it after every merge to `main` that leaves a release pull request open, without waiting to be asked.
 - `/phase [n|item]`: plan and deliver the next roadmap phase or a named item, then update the roadmap.
 
 Skills (`.claude/skills/`):

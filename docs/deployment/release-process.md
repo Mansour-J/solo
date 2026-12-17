@@ -23,6 +23,13 @@ To release a specific version (a first 1.0.0, say), add `"release-as": "X.Y.Z"` 
 the Release workflow (its versions must already match). Running it from the Actions tab on a branch builds
 the installers as artifacts without releasing.
 
+## Merging is automatic
+
+The owner decided on 2026-12-18 that releases shouldn't wait for them. Claude Code merges its own pull
+request once CI is green, then merges the release pull request straight away and watches the Release
+workflow (`/release`, `.claude/commands/release.md`). It stops and reports instead only when CI is red, the
+release pull request holds more than versions and the changelog, or the Release workflow fails.
+
 ## Before merging a release pull request
 
 - CI is green on `main`, including e2e and migration upgrade checks.

@@ -35,4 +35,4 @@ Work on roadmap item **$ARGUMENTS** (default: the phase marked "(next)" in `docs
    - Run `/sync-docs`.
    - Summarise what changed, test results, and follow-ups. Add follow-ups to the roadmap under the right phase.
 
-Don't commit unless the user asks.
+Don't commit unless the user asks. Once a pull request is open, merge it when CI is green and then run `/release`, without waiting to be asked (CLAUDE.md, "Merging is automatic").
