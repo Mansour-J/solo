@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and 
 release's section from the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) merged
 since the one before (see `docs/deployment/release-process.md`).
 
+## [0.8.0](https://github.com/Mansour-J/solo/compare/v0.7.0...v0.8.0) (2026-12-17)
+
+
+### Features
+
+* **income-tax:** enter IRD's own figures so instalments and refunds match myIR ([9164213](https://github.com/Mansour-J/solo/commit/91642134c14ba5c6ed54dbd0acaeeaf400722f4c))
+
 ## [0.7.0](https://github.com/Mansour-J/solo/compare/v0.6.0...v0.7.0) (2026-11-27)
 
 
