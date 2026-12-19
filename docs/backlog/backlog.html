@@ -2976,6 +2976,41 @@
             ],
             "code": "`database/migrations/V33__income_tax_ird_figures.sql`, `services/api/src/repositories/ird_figures.rs`, `services/api/src/domain/income_tax.rs`, `services/api/src/services/income_tax.rs`, `apps/client/src/features/incometax/IrdFigures.tsx`",
             "notes": "Follow-up idea: the estimation option (SL-805’s open criterion) could reuse the recorded provisional tax."
+          },
+          {
+            "id": "SL-813",
+            "title": "GST late claims: claim missed purchases in a later return",
+            "section": "phase-8",
+            "status": "Idea",
+            "type": "Feature",
+            "priority": "P2",
+            "size": "L",
+            "dependsOn": ["SL-019", "SL-802"],
+            "summary": "Solo works each GST return out from the dates of the records behind it and doesn’t know which returns have been filed. An expense entered after its period was filed (a receipt found late, or costs paid personally that are only added at year end) changes that old return in Solo, so Solo stops matching what IRD has. IRD lets the GST on it be claimed in a later return instead (a late claim), which is how accountants and other software handle it.",
+            "criteria": [
+              {
+                "done": false,
+                "text": "A GST return can be marked as filed (with the date) and unmarked; a filed return keeps the figures it was filed with. Audited, exported, and isolated between businesses."
+              },
+              {
+                "done": false,
+                "text": "GST on a purchase dated in a filed period (entered, edited or voided after filing) doesn’t change that return: it goes into the next return that isn’t filed as **Late claims** in box 13, with the records behind it listed, on both the invoice and payments bases."
+              },
+              {
+                "done": false,
+                "text": "What’s owed, paid and refunded on the GST page stays right across periods, and box 15 still equals the period’s figure (`ird_rules`)."
+              },
+              {
+                "done": false,
+                "text": "A late claim more than two years after the earlier of the payment date and the tax invoice date is flagged as outside IRD’s time limit."
+              },
+              {
+                "done": false,
+                "text": "The guide and `docs/product/ird-rules.md` explain late claims; tests: placement (unit), filed periods on both bases and isolation (integration), the GST page (client)."
+              }
+            ],
+            "code": "`services/api/src/domain/gst_returns.rs`, `services/api/src/services/gst_returns.rs`, `services/api/src/repositories/reports.rs` (`gst_box_entries`), `apps/client/src/features/gst/`",
+            "notes": "IRD’s rule: input tax missed from a return can be claimed in a later one within two years of the earlier of the payment date and the tax invoice date; after that only in the circumstances in the GST guide IR375 (no invoice, a disputed amount, a mistaken belief that the supply wasn’t taxable, a clear mistake or oversight), which a May 2026 officials’ issues paper proposes to narrow. Sales missed from a filed return aren’t late claims: they follow IRD’s rules for fixing mistakes (small ones in the next return, others by amending the filed one).\n\nNeeded before an owner catches up on a year’s expenses after its returns were filed; until then, date such entries in the return about to be filed."
           }
         ]
       }
