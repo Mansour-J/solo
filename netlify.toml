@@ -1,9 +1,11 @@
 # The product page at https://solo.mansour.co.nz: plain files in site/, nothing to build.
 [build]
-  publish = "site"
+  # Work only in site/, so Netlify doesn't install the app's packages. The paths below start there.
+  base = "site"
+  publish = "."
   command = ""
   # Only deploy when the page itself changes.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site netlify.toml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../netlify.toml"
 
 [[headers]]
   for = "/*"
