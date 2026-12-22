@@ -7,3 +7,6 @@
 *.ico  binary
 *.icns binary
 *.ttf  binary
+*.webp binary
+*.jpg  binary
+*.woff2 binary
