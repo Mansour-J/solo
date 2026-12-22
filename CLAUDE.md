@@ -20,6 +20,7 @@ npm run api:client                    # after ANY API change: regenerate package
 npm run test:e2e                      # Playwright vs Vite on http://localhost:5173 proxying `npm run local:serve`
 npm run brand:sync                    # after editing branding/brand.json
 npm run readme:screenshots            # regenerate docs/screenshots for the README (update-readme skill)
+npm run site:screenshots               # regenerate the product page’s tour (site/img/tour); resets the demo, so use an empty data folder
 npm run backlog -- list open          # backlog items (also show SL-123, next phase-7, check)
 ```
 

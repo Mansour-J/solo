@@ -24,6 +24,7 @@
     "test:e2e": "playwright test",
     "snap": "node scripts/snap.mjs",
     "readme:screenshots": "node scripts/readme-screenshots.mjs",
+    "site:screenshots": "node scripts/site-screenshots.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run backlog -- check && npm test",
     "backlog": "node scripts/backlog.mjs",
     "backlog:publish": "node scripts/backlog-publish.mjs",
