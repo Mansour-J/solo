@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://solo.mansour.co.nz">Website</a> ·
   <a href="https://github.com/Mansour-J/solo/releases/latest"><strong>Download Solo</strong></a> ·
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·

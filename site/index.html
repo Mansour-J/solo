@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Solo: free bookkeeping for New Zealand sole traders</title>
+    <meta
+      name="description"
+      content="Solo is a free, open-source desktop app for New Zealand sole traders. Invoices, expenses, GST, income tax and annual accounts, kept on your own computer. No account and no subscription."
+    />
+    <link rel="canonical" href="https://solo.mansour.co.nz/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0d3b2e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://solo.mansour.co.nz/" />
+    <meta property="og:title" content="Solo: free bookkeeping for New Zealand sole traders" />
+    <meta property="og:description" content="Invoices, expenses, GST, income tax and annual accounts, kept on your own computer." />
+    <meta property="og:image" content="https://solo.mansour.co.nz/img/social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-semibold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+
+    <div class="top">
+      <header class="wrap bar">
+        <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt="" />Solo</a>
+        <nav aria-label="Sections">
+          <a href="#tax">Tax</a>
+          <a href="#features">Features</a>
+          <a href="#download">Download</a>
+          <a href="#questions">Questions</a>
+          <a href="https://github.com/Mansour-J/solo">GitHub</a>
+        </nav>
+      </header>
+
+      <div class="wrap hero">
+        <h1>Do your own books. Know what you owe.</h1>
+        <div class="hero-side">
+          <p>
+            Solo is a free desktop app for New Zealand sole traders. It keeps your invoices, expenses and mileage, and works out the GST,
+            income tax and ACC levies to set aside.
+          </p>
+          <div class="actions">
+            <a class="button" href="https://github.com/Mansour-J/solo/releases/latest">Download Solo</a>
+            <a class="link" href="https://github.com/Mansour-J/solo">See the code on GitHub</a>
+          </div>
+          <p class="fine">For Windows, macOS and Linux. No account, no subscription.</p>
+        </div>
+      </div>
+    </div>
+
+    <main id="main">
+      <div class="wrap">
+        <img
+          class="shot lead"
+          src="/img/dashboard-1440.webp"
+          srcset="/img/dashboard-800.webp 800w, /img/dashboard-1440.webp 1440w"
+          sizes="(max-width: 1240px) 94vw, 1160px"
+          width="1440"
+          height="900"
+          alt="Solo’s dashboard: notices such as an overdue invoice, then income, expenses, net profit and what’s outstanding, above a chart by month."
+          fetchpriority="high"
+        />
+        <p class="caption">All screenshots show made-up test data.</p>
+      </div>
+
+      <section id="tax" class="wrap" aria-labelledby="tax-title">
+        <div class="head">
+          <h2 id="tax-title">Your tax year, on one page</h2>
+          <p>
+            Solo knows when IRD expects to hear from you and counts down to each date. This is a typical year if you file GST every two
+            months and pay provisional tax.
+          </p>
+        </div>
+        <ol class="year">
+          <li>
+            <b>28 Jun</b><span class="gst">GST <i>Apr–May</i></span>
+          </li>
+          <li>
+            <b>28 Aug</b><span class="gst">GST <i>Jun–Jul</i></span
+            ><span class="prov">Provisional tax <i>1st instalment</i></span>
+          </li>
+          <li>
+            <b>28 Oct</b><span class="gst">GST <i>Aug–Sept</i></span>
+          </li>
+          <li>
+            <b>15 Jan</b><span class="gst">GST <i>Oct–Nov</i></span
+            ><span class="prov">Provisional tax <i>2nd instalment</i></span>
+          </li>
+          <li>
+            <b>7 Feb</b><span class="term">Terminal tax <i>for last year</i></span>
+          </li>
+          <li>
+            <b>28 Feb</b><span class="gst">GST <i>Dec–Jan</i></span>
+          </li>
+          <li>
+            <b>7 May</b><span class="gst">GST <i>Feb–Mar</i></span
+            ><span class="prov">Provisional tax <i>3rd instalment</i></span>
+          </li>
+        </ol>
+        <p class="caption">
+          For a 31 March year end. A date that falls on a weekend or public holiday moves to the next working day. Your own dates may
+          differ.
+        </p>
+
+        <div class="pair">
+          <figure>
+            <img
+              class="shot"
+              src="/img/gst-1440.webp"
+              srcset="/img/gst-800.webp 800w, /img/gst-1440.webp 1440w"
+              sizes="(max-width: 800px) 94vw, 570px"
+              width="1440"
+              height="900"
+              loading="lazy"
+              alt="The GST returns screen: each two-monthly period with its due date, GST collected, GST claimable and what’s left to pay."
+            />
+            <figcaption>
+              <h3>GST returns, box by box</h3>
+              <p>Payments, invoice or hybrid basis. Copy the figures into myIR, then record what you paid.</p>
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              class="shot"
+              src="/img/income-tax-1440.webp"
+              srcset="/img/income-tax-800.webp 800w, /img/income-tax-1440.webp 1440w"
+              sizes="(max-width: 800px) 94vw, 570px"
+              width="1440"
+              height="900"
+              loading="lazy"
+              alt="The income tax screen: taxable income worked through IRD’s bands, the terminal tax due date and an ACC levies estimate."
+            />
+            <figcaption>
+              <h3>Income tax and ACC, estimated as you go</h3>
+              <p>Worked out by IRD’s bands, after any tax your customers withheld, with ACC levies alongside.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="local" aria-labelledby="local-title">
+        <div class="wrap">
+          <h2 id="local-title">Your books stay on your computer</h2>
+          <div>
+            <p>
+              Solo keeps everything in its own folder on your machine and works offline. There’s no sign-in, because there’s no Solo server
+              to sign in to.
+            </p>
+            <p>
+              Back up every business and its receipts to a single file, and restore it on this computer or a new one. The code is open, so
+              anyone can check what the app does.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="wrap" aria-labelledby="features-title">
+        <div class="head">
+          <h2 id="features-title">From the first invoice to the annual accounts</h2>
+          <p>
+            Underneath is a real double-entry ledger. Corrections are recorded, never silently edited, so your accountant can follow them.
+          </p>
+        </div>
+        <div class="pair">
+          <figure>
+            <img
+              class="shot"
+              src="/img/invoice-1440.webp"
+              srcset="/img/invoice-800.webp 800w, /img/invoice-1440.webp 1440w"
+              sizes="(max-width: 800px) 94vw, 570px"
+              width="1440"
+              height="900"
+              loading="lazy"
+              alt="An overdue invoice with its lines, GST and balance, beside its payment and the entries it made in the ledger."
+            />
+          </figure>
+          <figure>
+            <img
+              class="shot"
+              src="/img/balance-sheet-1440.webp"
+              srcset="/img/balance-sheet-800.webp 800w, /img/balance-sheet-1440.webp 1440w"
+              sizes="(max-width: 800px) 94vw, 570px"
+              width="1440"
+              height="900"
+              loading="lazy"
+              alt="A balance sheet with assets, liabilities and net assets, beside the list of reports."
+            />
+          </figure>
+        </div>
+        <dl class="list">
+          <div>
+            <dt>Invoices and quotes</dt>
+            <dd>PDF invoices with GST, recurring invoices, reminders, part payments, and quotes that become invoices.</dd>
+          </div>
+          <div>
+            <dt>Expenses</dt>
+            <dd>Receipts attached, GST worked out, and business, private or partial use.</dd>
+          </div>
+          <div>
+            <dt>Mileage</dt>
+            <dd>Trips by distance or odometer, claimed at IRD’s kilometre rates.</dd>
+          </div>
+          <div>
+            <dt>Setting money aside</dt>
+            <dd>Your rules suggest a split of each payment for tax, GST and savings. Solo never moves money.</dd>
+          </div>
+          <div>
+            <dt>Year end</dt>
+            <dd>Depreciation, home office, drawings, and profit and loss beside a balance sheet.</dd>
+          </div>
+          <div>
+            <dt>Reports</dt>
+            <dd>Any period, on a cash or accrual basis, as PDF, CSV or Excel.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="download" class="wrap" aria-labelledby="download-title">
+        <div class="get">
+          <div>
+            <h2 id="download-title">Try it on a demo business first</h2>
+            <p>
+              Solo opens with a choice: set up your own business, or explore a made-up one with a year and a half of invoices, expenses and
+              GST returns. The demo is kept apart from your own books.
+            </p>
+            <a class="button" href="https://github.com/Mansour-J/solo/releases/latest">Download the latest release</a>
+          </div>
+          <dl>
+            <div>
+              <dt>Windows</dt>
+              <dd>The file ending <code>setup.exe</code></dd>
+            </div>
+            <div>
+              <dt>macOS</dt>
+              <dd>The <code>.dmg</code>, for Apple silicon and Intel</dd>
+            </div>
+            <div>
+              <dt>Linux</dt>
+              <dd>The <code>.deb</code>, <code>.rpm</code> or <code>.AppImage</code></dd>
+            </div>
+          </dl>
+          <p class="fine">
+            The installers aren’t code-signed yet, so Windows and macOS may warn that Solo is from an unknown developer the first time you
+            open it.
+          </p>
+        </div>
+      </section>
+
+      <section id="questions" class="wrap" aria-labelledby="questions-title">
+        <h2 id="questions-title">Questions</h2>
+        <dl class="faq">
+          <div>
+            <dt>Does it replace my accountant?</dt>
+            <dd>No. It keeps your records and estimates what you owe, so your accountant gets clean books and the report they need.</dd>
+          </div>
+          <div>
+            <dt>Does it file my returns?</dt>
+            <dd>Not yet. It gives you the GST figures to copy into myIR, and estimates income tax, provisional tax and ACC levies.</dd>
+          </div>
+          <div>
+            <dt>Does it connect to my bank?</dt>
+            <dd>No. You enter records yourself. Bank feeds are on the roadmap for later.</dd>
+          </div>
+          <div>
+            <dt>What does it cost?</dt>
+            <dd>Nothing. Solo is free, open-source software under the AGPL-3.0 licence.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          Solo helps you keep your own records. It isn’t an accountant or a tax agent, and its estimates aren’t tax advice. Check figures
+          with IRD or your accountant before you rely on them.
+        </p>
+        <nav aria-label="More">
+          <a href="https://github.com/Mansour-J/solo">Solo on GitHub</a>
+          <a href="https://github.com/Mansour-J/solo/issues">Report a problem</a>
+          <a href="https://www.mansour.co.nz">Made by Mansour Javaher</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

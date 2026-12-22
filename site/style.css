@@ -1,0 +1,394 @@
+/* Inter (SIL Open Font License 1.1), the app's own typeface, cut down to Latin and the Māori macrons. */
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-semibold.woff2') format('woff2');
+}
+
+:root {
+  --deep: #0d3b2e;
+  --green: #13795b;
+  --amber: #fbbf24;
+  --mint: #e3f0ea;
+  --ink: #14231d;
+  --body: #42524b;
+  --rule: #d3dfd9;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+body {
+  font:
+    400 17px/1.6 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--body);
+  background: #fff;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+dt,
+b {
+  font-weight: 600;
+  color: var(--ink);
+}
+h1,
+h2 {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.12;
+}
+h3 {
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.wrap {
+  width: min(1160px, 100% - 40px);
+  margin-inline: auto;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 16px;
+  top: 16px;
+  z-index: 1;
+  padding: 10px 16px;
+  background: #fff;
+}
+
+/* Header and hero */
+.top {
+  padding-bottom: clamp(190px, 27vw, 340px);
+  background: var(--deep);
+  color: #cfe3da;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 32px;
+  padding-block: 22px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 21px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+.bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  font-size: 16px;
+}
+.bar nav a {
+  padding-block: 6px;
+  text-decoration: none;
+}
+.bar nav a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 32px 72px;
+  padding-block: clamp(44px, 7vw, 92px) clamp(44px, 5vw, 64px);
+}
+h1 {
+  font-size: clamp(42px, 6.3vw, 78px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: #fff;
+}
+.hero-side {
+  font-size: 18px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin: 26px 0 14px;
+}
+.button {
+  display: inline-block;
+  padding: 14px 24px;
+  border-radius: 10px;
+  background: var(--amber);
+  color: #1d1603;
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:hover {
+  background: #ffd25e;
+}
+.link:hover {
+  color: #fff;
+}
+.fine {
+  font-size: 15px;
+}
+.shot {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgb(13 59 46 / 0.12),
+    0 24px 48px -26px rgb(13 59 46 / 0.45);
+}
+.lead {
+  margin-top: calc(-1 * clamp(190px, 27vw, 340px));
+}
+.caption {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+/* Sections */
+section {
+  padding-top: clamp(80px, 10vw, 132px);
+}
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px 72px;
+  margin-bottom: 44px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+.year + .caption + .pair {
+  margin-top: 56px;
+}
+figcaption {
+  display: grid;
+  gap: 6px;
+  max-width: 480px;
+  margin-top: 22px;
+}
+
+/* The year: one column for each date IRD expects something */
+.year {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.year li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.year b {
+  padding-bottom: 8px;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.year span {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.year i {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+}
+.gst {
+  background: #cfe6dc;
+}
+.prov {
+  background: #fde7ae;
+}
+.term {
+  background: #f8d3bf;
+}
+
+.local {
+  margin-top: clamp(80px, 10vw, 132px);
+  padding-block: clamp(64px, 8vw, 104px);
+  background: var(--mint);
+}
+.local .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px 72px;
+}
+.local p + p {
+  margin-top: 16px;
+}
+
+.list,
+.faq {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 40px;
+  margin-top: 48px;
+}
+.faq {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 36px;
+}
+.list div,
+.faq div {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.list dt,
+.faq dt {
+  margin-bottom: 4px;
+  font-size: 18px;
+}
+
+.get {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 36px 72px;
+  padding: clamp(28px, 5vw, 64px);
+  border-radius: 20px;
+  background: var(--deep);
+  color: #cfe3da;
+}
+.get h2,
+.get dt {
+  color: #fff;
+}
+.get h2 + p {
+  margin: 18px 0 28px;
+}
+.get dl div {
+  padding-block: 16px;
+  border-bottom: 1px solid #2b5a4b;
+}
+.get dl div:first-child {
+  padding-top: 0;
+}
+.get code {
+  font: inherit;
+  color: #fff;
+}
+.get .fine {
+  grid-column: 1 / -1;
+}
+
+footer {
+  margin-top: clamp(80px, 10vw, 132px);
+  padding-block: 40px 56px;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+}
+footer p {
+  max-width: 680px;
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 22px;
+}
+
+@media (max-width: 800px) {
+  .hero,
+  .head,
+  .pair,
+  .local .wrap,
+  .get {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .year {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .year li {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .year b {
+    grid-row: span 2;
+    padding-top: 8px;
+    font-size: 19px;
+  }
+  .year span {
+    grid-column: 2;
+  }
+  .year i {
+    display: inline;
+  }
+}
+@media (max-width: 520px) {
+  .list,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .bar nav {
+    gap: 2px 18px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
