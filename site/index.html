@@ -22,6 +22,7 @@
     <link rel="preload" href="/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-semibold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/tour.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to the content</a>
@@ -30,6 +31,7 @@
       <header class="wrap bar">
         <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt="" />Solo</a>
         <nav aria-label="Sections">
+          <a href="#tour">Screens</a>
           <a href="#tax">Tax</a>
           <a href="#features">Features</a>
           <a href="#download">Download</a>
@@ -68,6 +70,724 @@
         />
         <p class="caption">All screenshots show made-up test data.</p>
       </div>
+
+      <section id="tour" class="tour" aria-labelledby="tour-title">
+        <div class="wrap">
+          <h2 id="tour-title">Look through every screen</h2>
+          <div class="jump" role="group" aria-label="Go to a part of the app" hidden>
+            <button type="button" data-to="welcome">Start</button><button type="button" data-to="invoices">Sales</button
+            ><button type="button" data-to="expenses">Spending</button><button type="button" data-to="gst">Tax</button
+            ><button type="button" data-to="reports">Planning</button><button type="button" data-to="settings-business">Settings</button>
+          </div>
+        </div>
+        <div class="stage" role="group" aria-roledescription="carousel" aria-labelledby="tour-title">
+          <ol class="slides">
+            <li data-name="welcome">
+              <a href="/img/tour/welcome.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/welcome-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/welcome.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Welcome" /></picture
+              ></a>
+              <div class="say">
+                <h3>Welcome</h3>
+                <p>Start with your own business, or look around a made-up one first.</p>
+              </div>
+            </li>
+            <li data-name="onboarding">
+              <a href="/img/tour/onboarding.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/onboarding-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/onboarding.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Set up your business" /></picture
+              ></a>
+              <div class="say">
+                <h3>Set up your business</h3>
+                <p>A few short steps: name, contact, tax, financial year and logo. Skip anything optional.</p>
+              </div>
+            </li>
+            <li data-name="dashboard">
+              <a href="/img/tour/dashboard.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/dashboard-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/dashboard.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Dashboard" /></picture
+              ></a>
+              <div class="say">
+                <h3>Dashboard</h3>
+                <p>The next IRD dates, then income, expenses, profit and what you’re owed.</p>
+              </div>
+            </li>
+            <li data-name="dashboard-dark">
+              <a href="/img/tour/dashboard-dark.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/dashboard-dark-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/dashboard-dark.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Dark theme" /></picture
+              ></a>
+              <div class="say">
+                <h3>Dark theme</h3>
+                <p>Light, dark, or whatever your computer is set to.</p>
+              </div>
+            </li>
+            <li data-name="guide">
+              <a href="/img/tour/guide.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/guide-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/guide.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Guide" /></picture
+              ></a>
+              <div class="say">
+                <h3>Guide</h3>
+                <p>Every part of Solo explained step by step, with no bookkeeping knowledge needed.</p>
+              </div>
+            </li>
+            <li data-name="invoices">
+              <a href="/img/tour/invoices.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/invoices-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/invoices.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Invoices" /></picture
+              ></a>
+              <div class="say">
+                <h3>Invoices</h3>
+                <p>Every invoice with its status and balance. Filter to what’s unpaid or overdue.</p>
+              </div>
+            </li>
+            <li data-name="invoice">
+              <a href="/img/tour/invoice.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/invoice-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/invoice.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Invoice" /></picture
+              ></a>
+              <div class="say">
+                <h3>Invoice</h3>
+                <p>Its lines, its payments, and the entries it made in your books.</p>
+              </div>
+            </li>
+            <li data-name="invoice-new">
+              <a href="/img/tour/invoice-new.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/invoice-new-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/invoice-new.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Invoice editor" /></picture
+              ></a>
+              <div class="say">
+                <h3>Invoice editor</h3>
+                <p>Add lines and see GST and the total worked out as you type.</p>
+              </div>
+            </li>
+            <li data-name="recurring">
+              <a href="/img/tour/recurring.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/recurring-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/recurring.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Recurring invoices" /></picture
+              ></a>
+              <div class="say">
+                <h3>Recurring invoices</h3>
+                <p>Repeat an invoice on a schedule, such as every month.</p>
+              </div>
+            </li>
+            <li data-name="quotes">
+              <a href="/img/tour/quotes.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/quotes-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/quotes.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Quotes" /></picture
+              ></a>
+              <div class="say">
+                <h3>Quotes</h3>
+                <p>Track which quotes are open, accepted or already invoiced.</p>
+              </div>
+            </li>
+            <li data-name="quote">
+              <a href="/img/tour/quote.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/quote-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/quote.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Quote" /></picture
+              ></a>
+              <div class="say">
+                <h3>Quote</h3>
+                <p>Download it as a PDF, record the customer’s answer, then turn it into an invoice.</p>
+              </div>
+            </li>
+            <li data-name="customers">
+              <a href="/img/tour/customers.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/customers-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/customers.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Customers" /></picture
+              ></a>
+              <div class="say">
+                <h3>Customers</h3>
+                <p>Who you invoice, with what each one owes and what’s overdue.</p>
+              </div>
+            </li>
+            <li data-name="customer">
+              <a href="/img/tour/customer.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/customer-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/customer.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Customer" /></picture
+              ></a>
+              <div class="say">
+                <h3>Customer</h3>
+                <p>Everything billed and paid, and how long they usually take to pay.</p>
+              </div>
+            </li>
+            <li data-name="income">
+              <a href="/img/tour/income.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/income-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/income.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Income" /></picture
+              ></a>
+              <div class="say">
+                <h3>Income</h3>
+                <p>Money you receive without an invoice, such as cash sales or interest.</p>
+              </div>
+            </li>
+            <li data-name="expenses">
+              <a href="/img/tour/expenses.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/expenses-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/expenses.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Expenses" /></picture
+              ></a>
+              <div class="say">
+                <h3>Expenses</h3>
+                <p>What you’ve spent, with the GST and the business share of each.</p>
+              </div>
+            </li>
+            <li data-name="expense-new">
+              <a href="/img/tour/expense-new.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/expense-new-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/expense-new.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Add an expense" /></picture
+              ></a>
+              <div class="say">
+                <h3>Add an expense</h3>
+                <p>GST is worked out from the amount. Mark it business, partly business or personal.</p>
+              </div>
+            </li>
+            <li data-name="mileage">
+              <a href="/img/tour/mileage.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/mileage-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/mileage.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Mileage" /></picture
+              ></a>
+              <div class="say">
+                <h3>Mileage</h3>
+                <p>Each trip, its business kilometres and what you can claim for it.</p>
+              </div>
+            </li>
+            <li data-name="mileage-report">
+              <a href="/img/tour/mileage-report.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/mileage-report-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/mileage-report.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Mileage report" /></picture
+              ></a>
+              <div class="say">
+                <h3>Mileage report</h3>
+                <p>Business and personal distance by month and by vehicle.</p>
+              </div>
+            </li>
+            <li data-name="gst">
+              <a href="/img/tour/gst.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/gst-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/gst.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: GST returns" /></picture
+              ></a>
+              <div class="say">
+                <h3>GST returns</h3>
+                <p>Every period with its due date, what to pay and what you’ve paid.</p>
+              </div>
+            </li>
+            <li data-name="gst-figures">
+              <a href="/img/tour/gst-figures.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/gst-figures-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/gst-figures.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: GST return figures" /></picture
+              ></a>
+              <div class="say">
+                <h3>GST return figures</h3>
+                <p>Each box of the return, ready to copy into myIR.</p>
+              </div>
+            </li>
+            <li data-name="income-tax">
+              <a href="/img/tour/income-tax.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/income-tax-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/income-tax.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Income tax" /></picture
+              ></a>
+              <div class="say">
+                <h3>Income tax</h3>
+                <p>An estimate worked through IRD’s bands, with provisional tax instalments.</p>
+              </div>
+            </li>
+            <li data-name="year-end">
+              <a href="/img/tour/year-end.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/year-end-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/year-end.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Money in and out" /></picture
+              ></a>
+              <div class="say">
+                <h3>Money in and out</h3>
+                <p>Drawings, money you put in, and tax paid to or refunded by IRD.</p>
+              </div>
+            </li>
+            <li data-name="assets">
+              <a href="/img/tour/assets.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/assets-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/assets.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Assets and depreciation" /></picture
+              ></a>
+              <div class="say">
+                <h3>Assets and depreciation</h3>
+                <p>Equipment you own, its book value, and depreciation for each year.</p>
+              </div>
+            </li>
+            <li data-name="home-office">
+              <a href="/img/tour/home-office.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/home-office-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/home-office.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Home office" /></picture
+              ></a>
+              <div class="say">
+                <h3>Home office</h3>
+                <p>Claim the business share of your home with IRD’s square metre rate.</p>
+              </div>
+            </li>
+            <li data-name="opening-balances">
+              <a href="/img/tour/opening-balances.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/opening-balances-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/opening-balances.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Opening balances" /></picture
+              ></a>
+              <div class="say">
+                <h3>Opening balances</h3>
+                <p>Carry on from your accountant’s last balance sheet.</p>
+              </div>
+            </li>
+            <li data-name="reports">
+              <a href="/img/tour/reports.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/reports-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/reports.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Profit and loss" /></picture
+              ></a>
+              <div class="say">
+                <h3>Profit and loss</h3>
+                <p>Income and expenses beside the previous period, on a cash or accrual basis.</p>
+              </div>
+            </li>
+            <li data-name="balance-sheet">
+              <a href="/img/tour/balance-sheet.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/balance-sheet-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/balance-sheet.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Balance sheet" /></picture
+              ></a>
+              <div class="say">
+                <h3>Balance sheet</h3>
+                <p>What the business owns and owes, beside the year before.</p>
+              </div>
+            </li>
+            <li data-name="statement">
+              <a href="/img/tour/statement.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/statement-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/statement.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Statement of account" /></picture
+              ></a>
+              <div class="say">
+                <h3>Statement of account</h3>
+                <p>A customer’s invoices, payments and balance, ready to send as a PDF.</p>
+              </div>
+            </li>
+            <li data-name="insights">
+              <a href="/img/tour/insights.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/insights-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/insights.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Insights" /></picture
+              ></a>
+              <div class="say">
+                <h3>Insights</h3>
+                <p>What your figures mean, worked out with simple rules that are explained.</p>
+              </div>
+            </li>
+            <li data-name="allocations">
+              <a href="/img/tour/allocations.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/allocations-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/allocations.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Allocations" /></picture
+              ></a>
+              <div class="say">
+                <h3>Allocations</h3>
+                <p>How much you’ve planned to set aside for tax, GST and savings.</p>
+              </div>
+            </li>
+            <li data-name="allocation-review">
+              <a href="/img/tour/allocation-review.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/allocation-review-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/allocation-review.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Review a payment" /></picture
+              ></a>
+              <div class="say">
+                <h3>Review a payment</h3>
+                <p>Check the suggested split before you confirm it. Solo never moves money.</p>
+              </div>
+            </li>
+            <li data-name="allocation-history">
+              <a href="/img/tour/allocation-history.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/allocation-history-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/allocation-history.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Allocation history" /></picture
+              ></a>
+              <div class="say">
+                <h3>Allocation history</h3>
+                <p>How each payment you’ve received was split.</p>
+              </div>
+            </li>
+            <li data-name="allocation-spending">
+              <a href="/img/tour/allocation-spending.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/allocation-spending-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/allocation-spending.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Spending from savings" /></picture
+              ></a>
+              <div class="say">
+                <h3>Spending from savings</h3>
+                <p>Record what you use from the money you’ve set aside.</p>
+              </div>
+            </li>
+            <li data-name="allocation-rules">
+              <a href="/img/tour/allocation-rules.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/allocation-rules-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/allocation-rules.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Allocation rules" /></picture
+              ></a>
+              <div class="say">
+                <h3>Allocation rules</h3>
+                <p>Set a percentage or a fixed amount for each payment, then try it out.</p>
+              </div>
+            </li>
+            <li data-name="allocation-destinations">
+              <a href="/img/tour/allocation-destinations.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/allocation-destinations-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/allocation-destinations.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Destinations" /></picture
+              ></a>
+              <div class="say">
+                <h3>Destinations</h3>
+                <p>The places you set money aside for, with targets if you want them.</p>
+              </div>
+            </li>
+            <li data-name="key-dates">
+              <a href="/img/tour/key-dates.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/key-dates-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/key-dates.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Key dates" /></picture
+              ></a>
+              <div class="say">
+                <h3>Key dates</h3>
+                <p>Every IRD date in your financial year, passed and ahead.</p>
+              </div>
+            </li>
+            <li data-name="settings-business">
+              <a href="/img/tour/settings-business.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/settings-business-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/settings-business.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Business details" /></picture
+              ></a>
+              <div class="say">
+                <h3>Business details</h3>
+                <p>Your name, logo, contact details and tax settings.</p>
+              </div>
+            </li>
+            <li data-name="settings-invoicing">
+              <a href="/img/tour/settings-invoicing.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/settings-invoicing-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/settings-invoicing.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Invoices and payments" /></picture
+              ></a>
+              <div class="say">
+                <h3>Invoices and payments</h3>
+                <p>Numbering, payment terms, default notes and how customers pay you.</p>
+              </div>
+            </li>
+            <li data-name="settings-expenses">
+              <a href="/img/tour/settings-expenses.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/settings-expenses-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/settings-expenses.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Expense categories" /></picture
+              ></a>
+              <div class="say">
+                <h3>Expense categories</h3>
+                <p>Add, rename or archive the categories you use.</p>
+              </div>
+            </li>
+            <li data-name="settings-mileage">
+              <a href="/img/tour/settings-mileage.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/settings-mileage-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/settings-mileage.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Vehicles and rates" /></picture
+              ></a>
+              <div class="say">
+                <h3>Vehicles and rates</h3>
+                <p>The vehicles you use for work and the rate for each kilometre.</p>
+              </div>
+            </li>
+            <li data-name="health">
+              <a href="/img/tour/health.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/health-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/health.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Business health" /></picture
+              ></a>
+              <div class="say">
+                <h3>Business health</h3>
+                <p>Checks your set-up and records, and says what’s worth fixing and why.</p>
+              </div>
+            </li>
+            <li data-name="activity">
+              <a href="/img/tour/activity.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/activity-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/activity.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Activity log" /></picture
+              ></a>
+              <div class="say">
+                <h3>Activity log</h3>
+                <p>Every change to the business. Entries can’t be edited or deleted.</p>
+              </div>
+            </li>
+            <li data-name="businesses">
+              <a href="/img/tour/businesses.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/businesses-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/businesses.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Your businesses" /></picture
+              ></a>
+              <div class="say">
+                <h3>Your businesses</h3>
+                <p>Keep more than one, each with its own customers and records.</p>
+              </div>
+            </li>
+            <li data-name="profile">
+              <a href="/img/tour/profile.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/profile-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/profile.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Profile" /></picture
+              ></a>
+              <div class="say">
+                <h3>Profile</h3>
+                <p>Your own name, as the app shows it.</p>
+              </div>
+            </li>
+            <li data-name="preferences">
+              <a href="/img/tour/preferences.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/preferences-phone.webp" width="824" height="1678" />
+                  <img
+                    src="/img/tour/preferences.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Solo’s screen: Preferences" /></picture
+              ></a>
+              <div class="say">
+                <h3>Preferences</h3>
+                <p>Theme, and how dates and numbers are written.</p>
+              </div>
+            </li>
+            <li data-name="email">
+              <a href="/img/tour/email.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/email-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/email.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Email" /></picture
+              ></a>
+              <div class="say">
+                <h3>Email</h3>
+                <p>Send invoices and reminders from your own email account.</p>
+              </div>
+            </li>
+            <li data-name="data">
+              <a href="/img/tour/data.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/data-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/data.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Your data" /></picture
+              ></a>
+              <div class="say">
+                <h3>Your data</h3>
+                <p>Back up every business to one file, restore it, or download it all.</p>
+              </div>
+            </li>
+            <li data-name="status">
+              <a href="/img/tour/status.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/status-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/status.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: System status" /></picture
+              ></a>
+              <div class="say">
+                <h3>System status</h3>
+                <p>Whether each part of the app is working.</p>
+              </div>
+            </li>
+            <li data-name="about">
+              <a href="/img/tour/about.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/about-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/about.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: About" /></picture
+              ></a>
+              <div class="say">
+                <h3>About</h3>
+                <p>Which version of Solo you have.</p>
+              </div>
+            </li>
+            <li data-name="licence">
+              <a href="/img/tour/licence.webp"
+                ><picture
+                  ><source media="(max-width: 700px)" srcset="/img/tour/licence-phone.webp" width="824" height="1678" />
+                  <img src="/img/tour/licence.webp" width="1440" height="900" loading="lazy" alt="Solo’s screen: Licence" /></picture
+              ></a>
+              <div class="say">
+                <h3>Licence</h3>
+                <p>Solo is open source under the AGPL-3.0.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <div class="wrap panel" hidden>
+          <button type="button" class="step" data-step="-1" aria-label="Previous screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="now" aria-live="polite">
+            <p class="count"></p>
+            <h3></h3>
+            <p class="text"></p>
+          </div>
+          <button type="button" class="step" data-step="1" aria-label="Next screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+        <p class="wrap caption">
+          All made-up data, from the demo business that comes with Solo.<span class="narrow">
+            These show Solo in a narrow window: it’s an app for Windows, macOS and Linux, not for phones.</span
+          >
+        </p>
+        <dialog class="zoom" aria-label="Screenshot">
+          <button type="button" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button
+          ><img alt="" />
+        </dialog>
+      </section>
 
       <section id="tax" class="wrap" aria-labelledby="tax-title">
         <div class="head">
